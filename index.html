@@ -700,7 +700,6 @@
             .micro-stats { flex-wrap: wrap; justify-content: center; gap: 8px; }
             .mc-title h2 { font-size: 0.9rem; text-align: center; margin: 0; }
             .mc-title p { display: none; } 
-            
             .mc-body { padding: 6px; gap: 4px; }
             .mc-col-hdr { font-size: 0.8rem; padding: 6px 0; }
             .block { font-size: 0.75rem; padding: 4px; line-height: 1.2; text-align: center; }
@@ -721,7 +720,7 @@
 <body>
 
     <!-- =========================================
-         MACRO VIEW
+         MACRO VIEW 
          ========================================= -->
     <div id="macro-view" class="view-container">
         <header class="status-bar" id="header">
@@ -788,7 +787,7 @@
                 <div class="sector-card sector-private" id="card-private">
                     <div class="sector-header">
                         <div class="icon-box" style="background: var(--private-color);">🏢</div>
-                        <div class="sector-title" id="private-sector-title">民間部門 (Private Sector)<span class="generation-info" id="private-generation-info">家計＋企業＋金融機関</span></div>
+                        <div class="sector-title" id="private-sector-title">民間部門 (Private Sector)<span class="generation-info" id="private-generation-info">家計＋企業（非金融部門）</span></div>
                     </div>
                     <div class="bs-container">
                         <div class="bs-column">
@@ -1072,7 +1071,15 @@
                 marketTotal: document.getElementById('market-jgb-total')
             };
 
-            // --- State ---
+            // =========================================================================
+            // 厳密な複式簿記（4部門統合台帳）に基づくState管理
+            // -------------------------------------------------------------------------
+            // 【恒等式（常に成立）】
+            // 1. 日本銀行 (BOJ)    : 資産(boj.jgb) === 負債(boj.deposit + boj.govtDeposit)
+            // 2. 民間銀行 (Bank)   : 資産(bank.deposit + bank.jgb + bank.loans) === 負債(bank.liabilities)
+            // 3. 政府部門 (Govt)   : 資産(govt.asset = boj.govtDeposit), 負債(govt.liability = boj.jgb + bank.jgb + private.bonds)
+            // 4. 非金融民間部門     : 資産(private.asset = bank.liabilities + private.bonds), 負債(private.liability = bank.loans)
+            // =========================================================================
             let STATE = { govt: { asset: 0, liability: 0 }, private: { asset: 0, liability: 0, bonds: 0 } };
             let microState = { boj: { jgb: 0, deposit: 0, govtDeposit: 0 }, bank: { jgb: 0, deposit: 0, liabilities: 0, loans: 0 } };
             const AMOUNT_STEP = 100;
@@ -1081,23 +1088,74 @@
             let policyRateAngle = 0; 
             let bondYieldAngle = 0;
 
+            // ミクロ台帳からマクロ表示用STATEを一貫して導出・同期する関数
+            function syncLedger() {
+                // 日銀の当座預金と民間銀行の保有当座預金は常に一致
+                microState.bank.deposit = microState.boj.deposit;
+                // 政府資産 ＝ 日銀の政府預金
+                STATE.govt.asset = microState.boj.govtDeposit;
+                // 政府負債（国債発行残高） ＝ 日銀保有国債 ＋ 民間銀行保有国債 ＋ 非金融民間保有国債
+                STATE.govt.liability = microState.boj.jgb + microState.bank.jgb + STATE.private.bonds;
+                // 非金融民間部門の借入金 ＝ 民間銀行の貸出金
+                STATE.private.liability = microState.bank.loans;
+                // 非金融民間部門の総金融資産 ＝ 民間銀行預金(bank.liabilities) ＋ 非金融民間保有国債(private.bonds)
+                STATE.private.asset = microState.bank.liabilities + STATE.private.bonds;
+            }
+
+            // 民間銀行が政府への送金（国債引受・納税・民間国債購入）を行う際、
+            // 手元の「日銀当預（bank.deposit）」が不足していれば、
+            // ①民間銀行が保有国債を日銀に売却（買いオペによる流動性供給）、または
+            // ②リセット直後などで民間銀行が国債を持っていない場合は、国債発行と同時に日銀が買いオペで当預を供給
+            // することで、どの状態から操作しても複式簿記（資産＝負債）が1円もズレないようにする補助関数
+            function ensureBankReserves(requiredAmount, allowSimultaneousRepo = false) {
+                if (microState.bank.deposit >= requiredAmount) {
+                    return { ok: true, autoRepo: false };
+                }
+                const shortage = requiredAmount - microState.bank.deposit;
+                // 民間銀行が手持ちの国債を日銀へ売却（オペ）して決済資金（日銀当預）を調達できる場合
+                if (microState.bank.jgb >= shortage) {
+                    microState.bank.jgb -= shortage;
+                    microState.bank.deposit += shortage;
+                    microState.boj.jgb += shortage;
+                    microState.boj.deposit += shortage;
+                    return { ok: true, autoRepo: true, type: 'boj_buy' };
+                }
+                // 新規国債発行時など、民間銀行が引き受けた国債を即座に日銀へ買いオペに出して決済資金を調達する場合
+                if (allowSimultaneousRepo) {
+                    return { ok: true, autoRepo: true, type: 'simultaneous_repo' };
+                }
+                return { ok: false };
+            }
+
             // --- Setup Initial State (日本現状) ---
             const setJapanState = () => {
-                STATE.govt = { asset: 0, liability: 1300 }; 
-                STATE.private = { asset: 1900, liability: 600, bonds: 400 }; 
-                microState = { boj: { jgb: 600, deposit: 600, govtDeposit: 0 }, bank: { jgb: 300, deposit: 600, liabilities: 1500, loans: 600 } };
+                // 日本銀行: 資産(国債 600) === 負債(日銀当預 600 + 政府預金 0)
+                // 民間銀行: 資産(日銀当預 600 + 国債 300 + 貸出金 600 = 1500) === 負債(民間預金 1500)
+                // 非金融民間: 資産(民間預金 1500 + 国債 400 = 1900), 負債(借入金 600) -> 純資産 +1300
+                // 政府部門: 資産(政府預金 0), 負債(国債 600 + 300 + 400 = 1300) -> 純資産 -1300
+                STATE.private.bonds = 400;
+                microState = {
+                    boj: { jgb: 600, deposit: 600, govtDeposit: 0 },
+                    bank: { jgb: 300, deposit: 600, liabilities: 1500, loans: 600 }
+                };
+                syncLedger();
                 updateInterestRate(-30, true); 
                 updatePolicyTarget(-30);
                 updateUI();
+                updateMicroUI();
             };
 
             const setResetState = () => {
-                STATE.govt = { asset: 0, liability: 0 };
-                STATE.private = { asset: 0, liability: 0, bonds: 0 };
-                microState = { boj: { jgb: 0, deposit: 0, govtDeposit: 0 }, bank: { jgb: 0, deposit: 0, liabilities: 0, loans: 0 } };
+                STATE.private.bonds = 0;
+                microState = {
+                    boj: { jgb: 0, deposit: 0, govtDeposit: 0 },
+                    bank: { jgb: 0, deposit: 0, liabilities: 0, loans: 0 }
+                };
+                syncLedger();
                 updateInterestRate(0, true);
                 updatePolicyTarget(0);
                 updateUI();
+                updateMicroUI();
             };
 
             const updatePolicyTarget = (value) => {
@@ -1160,7 +1218,7 @@
 
             // --- Navigation ---
             els.bankNode.addEventListener('click', () => {
-                syncMacroToMicro();
+                syncLedger();
                 updateMicroUI();
                 viewMacro.classList.add('view-hidden');
                 viewMicro.classList.remove('view-hidden');
@@ -1188,6 +1246,8 @@
 
             document.getElementById('btn-back-macro').addEventListener('click', () => {
                 document.body.classList.remove('deposit-focus-mode');
+                syncLedger();
+                updateUI();
                 viewMicro.classList.add('view-hidden');
                 viewMacro.classList.remove('view-hidden');
             });
@@ -1207,30 +1267,9 @@
                 document.getElementById('private-generation-info').classList.toggle('visible');
             });
 
-            // --- Core Logic ---
-            function syncMacroToMicro() {
-                const totalJgb = STATE.govt.liability;
-                const nonBankJgb = STATE.private.bonds;
-                const financialSectorJgb = Math.max(0, totalJgb - nonBankJgb);
-
-                const currentMicroTotal = microState.boj.jgb + microState.bank.jgb;
-                const diffJgb = financialSectorJgb - currentMicroTotal;
-                
-                microState.bank.jgb += diffJgb;
-                
-                if (microState.bank.jgb < 0) {
-                    microState.boj.jgb += microState.bank.jgb;
-                    microState.bank.jgb = 0;
-                }
-
-                microState.boj.govtDeposit = STATE.govt.asset;
-                microState.boj.deposit = Math.max(0, microState.boj.jgb - microState.boj.govtDeposit);
-                microState.bank.deposit = microState.boj.deposit; 
-                microState.bank.liabilities = Math.max(0, STATE.private.asset - STATE.private.bonds);
-                microState.bank.loans = STATE.private.liability;
-            }
-
+            // --- UI Update ---
             function updateUI() {
+                syncLedger();
                 const maxVal = Math.max(STATE.govt.liability, STATE.govt.asset, STATE.private.liability, STATE.private.asset);
                 const currentScale = Math.max(2000, maxVal);
 
@@ -1351,100 +1390,203 @@
                 setTimeout(() => el.style.transform = "translateX(0)", 150);
             }
 
-            // --- Actions ---
+            // --- Actions (複式簿記完全対応) ---
             const actions = {
                 borrow: (sector) => {
-                    STATE[sector].asset += AMOUNT_STEP;
-                    STATE[sector].liability += AMOUNT_STEP;
-                    const barAsset = sector === 'govt' ? els.govtABar : els.privABar;
-                    const barLiab = sector === 'govt' ? els.govtLBar : els.privLBar;
-                    triggerCreationEffect();
-                    createParticle(els.bankNode, barAsset, 'var(--asset-color)');
-                    createParticle(els.bankNode, barLiab, 'var(--liability-color)');
-                    showPopup(barAsset, AMOUNT_STEP, 'asset');
-                    showPopup(barLiab, AMOUNT_STEP, 'liability');
-                    const actionText = sector === 'govt' 
-                        ? '🏛️ 政府が国債を発行<br><small>資産(預金)と負債が同時に誕生</small>' 
-                        : '🏦 銀行が貸出を実行<br><small>新たな「預金」が誕生（信用創造）</small>'; 
-                    showActionName(sector === 'govt' ? 'card-govt' : 'card-private', actionText, 'var(--liability-color)');
+                    if (sector === 'govt') {
+                        // 政府が銀行に国債を発行して政府預金を調達する仕訳:
+                        // 1. 民間銀行に十分な日銀当預がある場合:
+                        //    民間銀行: 日銀当預 -100 / 国債 +100 (資産の入れ替え)
+                        //    日本銀行: 日銀当預 -100 / 政府預金 +100 (負債の入れ替え)
+                        // 2. リセット直後など民間銀行に日銀当預がない場合:
+                        //    民間銀行が国債を引き受けたと同時に日銀が買いオペで資金供給（boj.jgb +100, boj.govtDeposit +100）
+                        const res = ensureBankReserves(AMOUNT_STEP, true);
+                        if (res.type === 'simultaneous_repo') {
+                            microState.boj.jgb += AMOUNT_STEP;
+                            microState.boj.govtDeposit += AMOUNT_STEP;
+                        } else {
+                            microState.bank.deposit -= AMOUNT_STEP;
+                            microState.bank.jgb += AMOUNT_STEP;
+                            microState.boj.deposit -= AMOUNT_STEP;
+                            microState.boj.govtDeposit += AMOUNT_STEP;
+                            updateInterestRate(10, false); // 当座預金が政府口座へ吸収されるためコール金利に上昇圧力
+                        }
+                        triggerCreationEffect();
+                        createParticle(els.bankNode, els.govtABar, 'var(--asset-color)');
+                        createParticle(els.bankNode, els.govtLBar, 'var(--liability-color)');
+                        showPopup(els.govtABar, AMOUNT_STEP, 'asset');
+                        showPopup(els.govtLBar, AMOUNT_STEP, 'liability');
+                        const subNote = res.type === 'simultaneous_repo'
+                            ? '銀行引受＋日銀オペにより政府預金を調達'
+                            : '銀行が日銀当預で国債を引受（政府預金が増加）';
+                        showActionName('card-govt', `🏛️ 政府が国債を発行<br><small>${subNote}</small>`, 'var(--liability-color)');
+                    } else {
+                        // 民間部門の銀行借入（信用創造）:
+                        // 民間銀行: 資産(貸出金 +100) / 負債(民間預金 +100)
+                        // 非金融民間: 資産(民間預金 +100) / 負債(借入金 +100)
+                        microState.bank.loans += AMOUNT_STEP;
+                        microState.bank.liabilities += AMOUNT_STEP;
+                        updateInterestRate(5, false); // 預金増加に伴い準備預金需要がわずかに増加
+                        triggerCreationEffect();
+                        createParticle(els.bankNode, els.privABar, 'var(--asset-color)');
+                        createParticle(els.bankNode, els.privLBar, 'var(--liability-color)');
+                        showPopup(els.privABar, AMOUNT_STEP, 'asset');
+                        showPopup(els.privLBar, AMOUNT_STEP, 'liability');
+                        showActionName('card-private', '🏦 銀行が貸出を実行<br><small>新たな「預金」が誕生（信用創造）</small>', 'var(--liability-color)');
+                    }
                     updateUI();
+                    updateMicroUI();
                 },
                 repay: (sector) => {
-                    const currentMoney = sector === 'govt' ? STATE.govt.asset : (STATE.private.asset - STATE.private.bonds);
-                    if (STATE[sector].liability >= AMOUNT_STEP && currentMoney >= AMOUNT_STEP) {
-                        STATE[sector].asset -= AMOUNT_STEP;
-                        STATE[sector].liability -= AMOUNT_STEP;
-                        const barAsset = sector === 'govt' ? els.govtABar : els.privABar;
-                        const barLiab = sector === 'govt' ? els.govtLBar : els.privLBar;
-                        createParticle(els.bankNode, barAsset, 'var(--asset-color)'); 
-                        createParticle(els.bankNode, barLiab, 'var(--liability-color)'); 
-                        showPopup(barAsset, -AMOUNT_STEP, 'asset');
-                        showPopup(barLiab, -AMOUNT_STEP, 'liability');
-                        const actionText = sector === 'govt' 
-                            ? '💰 銀行保有の国債を償還<br><small>政府の負債が減少</small>' 
-                            : '💨 借金返済により<br><small>「預金」が消滅（信用収縮）</small>'; 
-                        showActionName(sector === 'govt' ? 'card-govt' : 'card-private', actionText, '#f43f5e');
-                        updateUI();
+                    if (sector === 'govt') {
+                        // 銀行システム（民間銀行または日銀）が保有する国債の償還
+                        const bankSystemJgb = microState.bank.jgb + microState.boj.jgb;
+                        if (microState.boj.govtDeposit >= AMOUNT_STEP && bankSystemJgb >= AMOUNT_STEP) {
+                            if (microState.bank.jgb >= AMOUNT_STEP) {
+                                // 民間銀行保有分の国債を償還:
+                                // 政府預金 -100, 日銀当預 +100, 民間銀行の国債 -100 / 日銀当預 +100
+                                microState.boj.govtDeposit -= AMOUNT_STEP;
+                                microState.boj.deposit += AMOUNT_STEP;
+                                microState.bank.jgb -= AMOUNT_STEP;
+                                microState.bank.deposit += AMOUNT_STEP;
+                                updateInterestRate(-10, false);
+                            } else {
+                                // 日銀保有分の国債を償還:
+                                // 政府預金 -100, 日銀保有国債 -100
+                                microState.boj.govtDeposit -= AMOUNT_STEP;
+                                microState.boj.jgb -= AMOUNT_STEP;
+                            }
+                            createParticle(els.bankNode, els.govtABar, 'var(--asset-color)');
+                            createParticle(els.bankNode, els.govtLBar, 'var(--liability-color)');
+                            showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
+                            showPopup(els.govtLBar, -AMOUNT_STEP, 'liability');
+                            showActionName('card-govt', '💰 銀行保有の国債を償還<br><small>政府の負債と政府預金が減少</small>', '#f43f5e');
+                            updateUI();
+                            updateMicroUI();
+                        } else {
+                            shake(els.cardGovt);
+                        }
                     } else {
-                        shake(sector === 'govt' ? els.cardGovt : els.cardPriv);
+                        // 民間部門の借入金返済（信用収縮）
+                        const currentCash = microState.bank.liabilities;
+                        if (microState.bank.loans >= AMOUNT_STEP && currentCash >= AMOUNT_STEP) {
+                            microState.bank.loans -= AMOUNT_STEP;
+                            microState.bank.liabilities -= AMOUNT_STEP;
+                            updateInterestRate(-5, false); // 預金減少に伴い準備預金需要が低下
+                            createParticle(els.bankNode, els.privABar, 'var(--asset-color)');
+                            createParticle(els.bankNode, els.privLBar, 'var(--liability-color)');
+                            showPopup(els.privABar, -AMOUNT_STEP, 'asset');
+                            showPopup(els.privLBar, -AMOUNT_STEP, 'liability');
+                            showActionName('card-private', '💨 借金返済により<br><small>「預金」が消滅（信用収縮）</small>', '#f43f5e');
+                            updateUI();
+                            updateMicroUI();
+                        } else {
+                            shake(els.cardPriv);
+                        }
                     }
                 },
                 spend: () => {
-                    if (STATE.govt.asset >= AMOUNT_STEP) {
-                        STATE.govt.asset -= AMOUNT_STEP;
-                        STATE.private.asset += AMOUNT_STEP;
+                    // 政府の財政支出:
+                    // 日本銀行: 政府預金 -100 / 日銀当預 +100
+                    // 民間銀行: 資産(日銀当預 +100) / 負債(民間預金 +100)
+                    // 非金融民間: 資産(民間預金 +100)
+                    if (microState.boj.govtDeposit >= AMOUNT_STEP) {
+                        microState.boj.govtDeposit -= AMOUNT_STEP;
+                        microState.boj.deposit += AMOUNT_STEP;
+                        microState.bank.deposit += AMOUNT_STEP;
+                        microState.bank.liabilities += AMOUNT_STEP;
+                        updateInterestRate(-10, false); // 民間銀行に日銀当預が供給され、コール金利に低下圧力
                         createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
                         createParticle(els.bankNode, els.privABar, 'var(--govt-color)');
                         showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
                         showPopup(els.privABar, AMOUNT_STEP, 'asset');
-                        showActionName('card-govt', '💸 財政支出を実行<br><small>民間に預金が供給される</small>', 'var(--govt-color)');
+                        showActionName('card-govt', '💸 財政支出を実行<br><small>日銀当預と民間預金が同時に増加</small>', 'var(--govt-color)');
                         updateUI();
+                        updateMicroUI();
                     } else {
                         shake(els.cardGovt);
                     }
                 },
                 tax: () => {
-                    const cash = STATE.private.asset - STATE.private.bonds;
+                    // 民間部門の納税:
+                    // 非金融民間: 資産(民間預金 -100)
+                    // 民間銀行: 負債(民間預金 -100) / 資産(日銀当預 -100)
+                    // 日本銀行: 負債(日銀当預 -100 / 政府預金 +100)
+                    const cash = microState.bank.liabilities;
                     if (cash >= AMOUNT_STEP) {
-                        STATE.private.asset -= AMOUNT_STEP;
-                        STATE.govt.asset += AMOUNT_STEP;
+                        const res = ensureBankReserves(AMOUNT_STEP, false);
+                        if (!res.ok) {
+                            shake(els.cardPriv);
+                            showStatusMessage('銀行の決済用準備預金（日銀当預）が不足しています');
+                            return;
+                        }
+                        microState.bank.liabilities -= AMOUNT_STEP;
+                        microState.bank.deposit -= AMOUNT_STEP;
+                        microState.boj.deposit -= AMOUNT_STEP;
+                        microState.boj.govtDeposit += AMOUNT_STEP;
+                        updateInterestRate(10, false); // 納税により日銀当預が政府口座へ吸収され、コール金利に上昇圧力
                         createParticle(els.privABar, els.bankNode, 'var(--private-color)');
                         createParticle(els.bankNode, els.govtABar, 'var(--private-color)');
                         showPopup(els.privABar, -AMOUNT_STEP, 'asset');
                         showPopup(els.govtABar, AMOUNT_STEP, 'asset');
-                        showActionName('card-private', '🏛️ 民間から税を徴収<br><small>民間の預金が減少する</small>', 'var(--private-color)');
+                        showActionName('card-private', '🏛️ 民間から税を徴収<br><small>民間預金と日銀当預が減少</small>', 'var(--private-color)');
                         updateUI();
+                        updateMicroUI();
                     } else {
                         shake(els.cardPriv);
                     }
                 },
                 bondBuy: () => {
-                    const cash = STATE.private.asset - STATE.private.bonds;
+                    // 非金融民間部門（家計・企業）による国債購入:
+                    // 非金融民間: 民間預金 -100 / 国債 +100 (資産の入れ替え)
+                    // 民間銀行: 負債(民間預金 -100) / 資産(日銀当預 -100)
+                    // 日本銀行: 負債(日銀当預 -100 / 政府預金 +100)
+                    // 政府部門: 資産(政府預金 +100) / 負債(国債 +100)
+                    const cash = microState.bank.liabilities;
                     if (cash >= AMOUNT_STEP) {
-                        STATE.govt.asset += AMOUNT_STEP; 
-                        STATE.govt.liability += AMOUNT_STEP; 
-                        STATE.private.bonds += AMOUNT_STEP; 
+                        const res = ensureBankReserves(AMOUNT_STEP, false);
+                        if (!res.ok) {
+                            shake(els.cardPriv);
+                            showStatusMessage('銀行の決済用準備預金（日銀当預）が不足しています');
+                            return;
+                        }
+                        STATE.private.bonds += AMOUNT_STEP;
+                        microState.bank.liabilities -= AMOUNT_STEP;
+                        microState.bank.deposit -= AMOUNT_STEP;
+                        microState.boj.deposit -= AMOUNT_STEP;
+                        microState.boj.govtDeposit += AMOUNT_STEP;
+                        updateInterestRate(10, false);
                         createParticle(els.privABar, els.bankNode, 'var(--private-color)');
                         createParticle(els.bankNode, els.govtABar, 'var(--private-color)');
                         showPopup(els.govtABar, AMOUNT_STEP, 'asset');
                         showPopup(els.govtLBar, AMOUNT_STEP, 'liability');
-                        showActionName('card-private', '📜 民間が国債を購入<br><small>預金が政府へ移動する</small>', 'var(--jgb-color)');
+                        showActionName('card-private', '📜 民間が国債を購入<br><small>預金で国債を購入し政府預金へ移動</small>', 'var(--jgb-color)');
                         updateUI();
+                        updateMicroUI();
                     } else {
                         shake(els.cardPriv);
                     }
                 },
-                bondSell: () => { 
-                    if (STATE.govt.asset >= AMOUNT_STEP && STATE.private.bonds >= AMOUNT_STEP) {
-                        STATE.govt.asset -= AMOUNT_STEP;
-                        STATE.govt.liability -= AMOUNT_STEP;
+                bondSell: () => {
+                    // 非金融民間保有の国債を政府が償還:
+                    // 政府部門: 資産(政府預金 -100) / 負債(国債 -100)
+                    // 日本銀行: 負債(政府預金 -100 / 日銀当預 +100)
+                    // 民間銀行: 資産(日銀当預 +100) / 負債(民間預金 +100)
+                    // 非金融民間: 国債 -100 / 民間預金 +100
+                    if (microState.boj.govtDeposit >= AMOUNT_STEP && STATE.private.bonds >= AMOUNT_STEP) {
                         STATE.private.bonds -= AMOUNT_STEP;
+                        microState.boj.govtDeposit -= AMOUNT_STEP;
+                        microState.boj.deposit += AMOUNT_STEP;
+                        microState.bank.deposit += AMOUNT_STEP;
+                        microState.bank.liabilities += AMOUNT_STEP;
+                        updateInterestRate(-10, false);
                         createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
                         createParticle(els.bankNode, els.privABar, 'var(--govt-color)');
                         showPopup(els.govtLBar, -AMOUNT_STEP, 'liability');
                         showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
                         showActionName('card-private', '💰 民間保有の国債を償還<br><small>政府から民間へ預金が戻る</small>', '#0891b2');
                         updateUI();
+                        updateMicroUI();
                     } else {
                         shake(els.cardGovt);
                     }
@@ -1548,6 +1690,7 @@
 
             // --- Micro View Functions ---
             function updateMicroUI() {
+                syncLedger();
                 const bojMax = Math.max(microState.boj.jgb, microState.boj.deposit);
                 const bankAssetTotal = microState.bank.jgb + microState.bank.deposit + (microState.bank.loans || 0); 
                 const bankLiabVal = microState.bank.liabilities; 
@@ -1692,8 +1835,8 @@
                             この当座預金の「量」を増減させることで、銀行間でお金を貸し借りする際のコスト（短期金利）に上昇・低下の圧力をかけます。これが政策金利をコントロールする基本的な仕組みです。<br><br>
                             
                             <div style="margin-bottom: 12px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 実体経済への波及：金利操作と信用創造の分離</div>
-                            中央銀行が「当座預金」をいくら積み上げても、それ自体が民間の貨幣（マネーストック）を直接増やすことはありません。<br>
-                            民間部門の貨幣が増えるのは、あくまで個別の銀行が「信用創造（貸出）」を行った瞬間のみです。量的緩和によって銀行の資産構成が「国債」から「当座預金」に変化しても、それは決済の流動性が高まっただけであり、銀行による新たな貸出行動が伴わなければ、実体経済への波及は限定的にならざるを得ないという事実が、このBSの変化から可視化されます。
+                            中央銀行がオペによって「当座預金」をいくら積み上げても、それ自体が民間の貨幣（マネーストック）を直接増やすことはありません。<br>
+                            民間部門の預金（マネーストック）が増えるのは、銀行が「信用創造（貸出）」を行ったとき、または政府が「財政支出」を行ったときです。量的緩和によって銀行の資産構成が「国債」から「当座預金」に変化しても、それ自体は銀行内の資産交換であり、新たな貸出や財政支出が伴わなければ民間の預金量は増えないという事実が、このBSの変化から可視化されます。
                         </div>
                     `;
                     document.getElementById('micro-view').appendChild(msg);
