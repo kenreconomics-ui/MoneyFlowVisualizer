@@ -138,17 +138,19 @@
         .header-content {
             display: flex;
             width: 100%;
-            max-width: 1200px; 
+            max-width: 1240px; 
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
 
         .app-title {
             font-weight: 900;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
         
         #macro-view .app-title span {
@@ -159,10 +161,12 @@
 
         .total-stats {
             display: flex;
-            gap: 12px;
-            font-size: 0.9rem;
+            gap: 10px;
+            font-size: 0.85rem;
             font-weight: 700;
             align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
         .stat-item {
@@ -174,7 +178,7 @@
         }
         
         .stat-label {
-            font-size: 0.65rem;
+            font-size: 0.62rem;
             color: var(--text-sub);
             text-transform: uppercase;
         }
@@ -198,13 +202,17 @@
         }
 
         .economy-grid {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: 1fr 120px 1fr;
+            gap: 24px;
             width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
             height: 100%;
+            max-height: 600px;
             position: relative;
             z-index: 2;
-            gap: 15px;
+            align-items: stretch;
         }
 
         .sector-card {
@@ -259,7 +267,7 @@
         }
 
         .generation-info.visible {
-            max-width: 300px; padding: 4px 12px; margin-left: 10px;
+            max-width: 350px; padding: 4px 12px; margin-left: 10px;
             opacity: 1; transform: scale(1); box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3);
         }
 
@@ -301,12 +309,24 @@
         .bar-asset { background: var(--asset-color); }
         .bar-liability { background: var(--liability-color); }
         .bar-bond { background: var(--govt-color); opacity: 0.8; }
+        .bar-interest { background: linear-gradient(135deg, #7c3aed, #db2777); }
 
-        .blk-jgb { background: var(--jgb-color); color: white; border-radius: 4px; }
-        .blk-money { background: var(--money-color); color: white; border-radius: 4px; }
-        .blk-liab { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-radius: 4px; }
-        .blk-govt { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-radius: 4px; }
-        .blk-loan { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-radius: 4px; }
+        .blk-jgb { background: var(--jgb-color); color: white; border-radius: 4px; border-bottom: 2px solid rgba(255,255,255,0.85); }
+        .blk-money { background: var(--money-color); color: white; border-radius: 4px; border-bottom: 2px solid rgba(255,255,255,0.85); }
+        .blk-liab { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-bottom: 2px solid rgba(255,255,255,0.85); border-radius: 4px; }
+        .blk-govt { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-bottom: 2px solid rgba(255,255,255,0.85); border-radius: 4px; }
+        .blk-loan { background: #cbd5e1; color: #334155; text-shadow: none; border: 1px solid #94a3b8; border-bottom: 2px solid rgba(255,255,255,0.85); border-radius: 4px; }
+        .blk-boj-loan { background: #fef3c7; color: #92400e; text-shadow: none; border: 1px solid #f59e0b; border-bottom: 2px solid rgba(255,255,255,0.85); border-radius: 4px; }
+        .blk-interest { background: linear-gradient(135deg, #7c3aed, #db2777); color: white; border-bottom: 2px solid rgba(255,255,255,0.85); border-radius: 4px; }
+        .blk-equity {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(120, 53, 15, 0.5);
+            border: 1px solid #b45309;
+            border-bottom: 2px solid rgba(255,255,255,0.85);
+            border-radius: 4px;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.4);
+        }
 
         .micro-bar-label {
             text-align: center;
@@ -324,12 +344,12 @@
         /* --- Bank Node (Center) --- */
         .center-column {
             display: flex; align-items: center; justify-content: center;
-            position: relative; height: 60px; flex-shrink: 0; margin: -10px 0;
+            position: relative; height: auto; flex-shrink: 0; margin: 0;
             z-index: 500; transition: opacity 0.5s; overflow: visible;
         }
 
         .bank-node {
-            width: 60px; height: 60px; background: white; border-radius: 50%;
+            width: 110px; height: 110px; background: white; border-radius: 50%;
             box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.1), var(--shadow-lg);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             z-index: 10; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -338,12 +358,34 @@
 
         .bank-node:hover { transform: scale(1.15); border-color: var(--asset-color); box-shadow: 0 0 25px rgba(13, 148, 136, 0.5), inset 0 0 10px rgba(13, 148, 136, 0.2); }
         .bank-node:active { transform: scale(0.95); }
-        .bank-icon { font-size: 1.4rem; }
-        .bank-label { display: none; }
+        .bank-icon { font-size: 2rem; }
+        .bank-label { display: block; margin-top: 4px; font-size: 0.75rem; text-align: center; color: var(--bank-color); font-weight: bold; }
+
+        .bank-profit-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-size: 0.62rem;
+            font-weight: 900;
+            padding: 3px 7px;
+            border-radius: 999px;
+            box-shadow: 0 3px 8px rgba(217, 119, 6, 0.45);
+            border: 2px solid white;
+            white-space: nowrap;
+            display: none;
+            z-index: 20;
+            animation: badge-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes badge-pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
 
         /* --- Buttons & Controls --- */
         .control-deck {
-            background: white; padding: 16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            background: white; padding: 14px 16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
             display: flex; gap: 15px; justify-content: center; flex-shrink: 0;
             z-index: 50; flex-wrap: wrap; border-top: 1px solid #eee; transition: opacity 0.5s;
         }
@@ -360,7 +402,7 @@
         }
         
         button:hover {
-            transform: scale(1.08);
+            transform: scale(1.06);
             z-index: 100;
         }
 
@@ -374,10 +416,12 @@
         .btn-japan:hover { box-shadow: 0 0 15px rgba(15, 118, 110, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
         .btn-debt:hover { box-shadow: 0 0 15px rgba(225, 29, 72, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
         .btn-money:hover { box-shadow: 0 0 15px rgba(13, 148, 136, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
+        .btn-interest:hover { box-shadow: 0 0 15px rgba(124, 58, 237, 0.55), inset 0 0 5px rgba(255, 255, 255, 0.3); }
         .btn-reset:hover { box-shadow: 0 0 15px rgba(100, 116, 139, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
         .back-btn:hover { box-shadow: 0 0 15px rgba(100, 116, 139, 0.3); }
         .op-btn.btn-buy-op:hover { box-shadow: 0 0 15px rgba(13, 148, 136, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
         .op-btn.btn-sell-op:hover { box-shadow: 0 0 15px rgba(37, 99, 235, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.3); }
+        .op-btn.btn-treasury-pay:hover { box-shadow: 0 0 15px rgba(217, 119, 6, 0.6), inset 0 0 5px rgba(255, 255, 255, 0.3); }
 
         button:active { transform: scale(0.95); }
 
@@ -387,10 +431,14 @@
         .btn-tax { background: var(--private-color); }
         .btn-bond { background: #2563eb; }
         .btn-redeem { background: #0891b2; }
-        .btn-reset { background: var(--text-sub); padding: 6px 12px; width: auto; font-size: 0.75rem;}
-        .btn-japan { background: #0f766e; color: white; padding: 6px 12px; font-size: 0.75rem;}
-        .btn-debt { background: var(--liability-color); color: white; padding: 6px 12px; font-size: 0.75rem; }
-        .btn-money { background: var(--asset-color); color: white; padding: 6px 12px; font-size: 0.75rem; }
+        .btn-reset { background: var(--text-sub); padding: 6px 10px; width: auto; font-size: 0.75rem; flex: 0 0 auto; }
+        .btn-japan { background: #0f766e; color: white; padding: 6px 10px; font-size: 0.75rem; flex: 0 0 auto; }
+        .btn-debt { background: var(--liability-color); color: white; padding: 6px 10px; font-size: 0.75rem; flex: 0 0 auto; }
+        .btn-money { background: var(--asset-color); color: white; padding: 6px 10px; font-size: 0.75rem; flex: 0 0 auto; }
+        .btn-interest { background: linear-gradient(135deg, #7c3aed, #db2777); color: white; }
+        .btn-interest-pay { background: #0f766e; color: white; }
+        .btn-interest-pay:hover { box-shadow: 0 0 15px rgba(15, 118, 110, 0.55), inset 0 0 5px rgba(255, 255, 255, 0.3); }
+        .btn-treasury-pay { background: linear-gradient(135deg, #f59e0b, #b45309); color: white; }
 
         /* ボタン用 カスタムツールチップ */
         .btn-tooltip {
@@ -433,28 +481,30 @@
         /* Popups & Animations */
         .action-name-popup {
             position: absolute; top: 15%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 1.6rem; font-weight: 900; pointer-events: none; z-index: 9999;
-            opacity: 0; animation: action-popup-anim 1.5s ease-out forwards;
+            font-size: 1.5rem; font-weight: 900; pointer-events: none; z-index: 9999;
+            opacity: 0; animation: action-popup-anim 2.4s ease-out forwards;
             text-shadow: 0 4px 10px rgba(255,255,255,1), 0 0 5px rgba(255,255,255,0.8);
-            white-space: nowrap; background: rgba(255,255,255,0.7); padding: 10px 24px; border-radius: 12px; backdrop-filter: blur(4px);
-            text-align: center; line-height: 1.3; border: 1px solid rgba(0,0,0,0.05);
+            white-space: nowrap; background: rgba(255,255,255,0.92); padding: 10px 24px; border-radius: 12px; backdrop-filter: blur(4px);
+            text-align: center; line-height: 1.35; border: 1px solid rgba(0,0,0,0.08);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
         }
-        .action-name-popup small { font-size: 0.6em; font-weight: 800; color: var(--text-sub); text-shadow: 0 1px 2px rgba(255,255,255,0.8); }
+        .action-name-popup small { font-size: 0.6em; font-weight: 800; color: var(--text-sub); text-shadow: 0 1px 2px rgba(255,255,255,0.8); display: inline-block; margin-top: 2px; }
         @keyframes action-popup-anim {
             0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
-            15% { opacity: 1; transform: translate(-50%, -20px) scale(1.1); }
-            30% { transform: translate(-50%, -20px) scale(1); }
-            80% { opacity: 1; transform: translate(-50%, -20px); }
+            12% { opacity: 1; transform: translate(-50%, -20px) scale(1.08); }
+            25% { transform: translate(-50%, -20px) scale(1); }
+            82% { opacity: 1; transform: translate(-50%, -20px); }
             100% { opacity: 0; transform: translate(-50%, -50px); }
         }
 
         .status-message-popup {
-            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
-            font-size: 1.4rem; font-weight: 900; color: #059669; background: rgba(255, 255, 255, 0.98);
+            position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
+            font-size: 1.1rem; font-weight: 900; color: #059669; background: rgba(255, 255, 255, 0.98);
             padding: 12px 24px; border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); 
             pointer-events: none; z-index: 10000 !important; white-space: nowrap; opacity: 0; border: 4px solid #059669;
             animation: status-popup-appear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; transition: opacity 0.5s ease;
         }
+        .status-mobile-br { display: none; }
         @keyframes status-popup-appear { 0% { opacity: 0; transform: translate(-50%, 40px) scale(0.5); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
         .policy-target-popup {
@@ -495,6 +545,7 @@
         }
 
         /* Focus Modes */
+        body.debt-focus-mode, body.deposit-focus-mode { cursor: pointer; }
         body.debt-focus-mode { background-color: #222; }
         body.debt-focus-mode #macro-view .canvas-container { overflow: visible !important; z-index: 3000; }
         body.debt-focus-mode #macro-view .sector-private, body.debt-focus-mode #macro-view .center-column, body.debt-focus-mode #macro-view #govt-asset-bar,
@@ -509,25 +560,21 @@
         body.debt-focus-mode #macro-view #label-govt-liability { opacity: 1; font-size: 1.8rem; color: #ef4444; font-weight: 900; background: transparent; text-shadow: 0 0 10px rgba(0,0,0,1); transform: translateY(60px) scale(1.3); z-index: 3003; position: relative; white-space: nowrap; }
         body.debt-focus-mode .btn-debt { box-shadow: 0 0 15px #ef4444; transform: scale(1.1); }
 
-        /* Iframe Mode */
-        .iframe-container { display: none; flex: 1; width: 100%; background: var(--bg-color); z-index: 100; }
-        .iframe-container iframe { width: 100%; height: 100%; border: none; }
-        body.money-iframe-mode .iframe-container { display: block; }
-        body.money-iframe-mode #macro-view .canvas-container, body.money-iframe-mode #macro-view .control-deck { display: none; }
-
-        @media (min-width: 769px) {
-            #macro-view .economy-grid { display: grid; grid-template-columns: 1fr 140px 1fr; gap: 40px; max-width: 1200px; margin: 0 auto; height: 100%; max-height: 600px; }
-            .center-column { height: auto; margin: 0; }
-            .bank-node { width: 140px; height: 140px; }
-            .bank-label { display: block; margin-top: 4px; font-size: 0.85rem; text-align: center; color: var(--bank-color); font-weight: bold;}
-            .bank-icon { font-size: 2.5rem; }
-            .control-deck { justify-content: center; gap: 40px; }
-            button { padding: 12px 20px; font-size: 0.9rem; }
-            .group-label { font-size: 0.85rem; }
-            .btn-reset, .btn-japan, .btn-debt, .btn-money { padding: 8px 16px; font-size: 0.85rem; }
-            .stat-label { font-size: 0.75rem; }
-            .total-stats { font-size: 1rem; }
+        /* =========================================
+           EXTERNAL MONEY.HTML IFRAME VIEW STYLES
+           ========================================= */
+        .iframe-container {
+            display: none;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            background: #f0f2f5;
+            z-index: 100;
+            overflow: hidden;
         }
+        body.money-iframe-mode .iframe-container { display: block; }
+        body.money-iframe-mode #macro-view .canvas-container,
+        body.money-iframe-mode #macro-view .control-deck { display: none; }
 
         /* Intro Modal */
         .overlay {
@@ -537,7 +584,7 @@
         }
         .overlay.visible { opacity: 1; pointer-events: auto; }
         .modal { 
-            background: white; border-radius: 24px; padding: 30px; max-width: 550px; width: 100%; 
+            background: white; border-radius: 24px; padding: 30px; max-width: 580px; width: 100%; 
             text-align: center; box-shadow: var(--shadow-lg);
             max-height: 90vh; overflow-y: auto; 
         }
@@ -549,18 +596,18 @@
             MICRO VIEW STYLES
             ========================================= */
         .micro-layout-row {
-            width: 100%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; align-items: center;
-            gap: 30px; 
+            width: 100%; max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+            gap: 20px; 
         }
 
-        #micro-view .back-btn { 
+        .back-btn { 
             background: transparent; color: var(--text-sub); border: none; padding: 4px 8px 4px 0; 
             font-size: 0.85rem; font-weight: 800; box-shadow: none; flex: 0 0 auto; white-space: nowrap; 
             display: flex; align-items: center; gap: 4px; transition: all 0.3s ease; 
         }
-        #micro-view .back-btn:hover { color: var(--text-main); transform: translateX(-4px); }
+        .back-btn:hover { color: var(--text-main); transform: translateX(-4px); }
 
-        .micro-stats { display: flex; gap: 12px; align-items: stretch; justify-content: center; }
+        .micro-stats { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
         
         .m-stat-box { 
             background: #fff; padding: 12px 16px; border-radius: 12px; border: 1px solid #e2e8f0; 
@@ -571,7 +618,7 @@
         .m-stat-val { font-size: 1.1rem; font-weight: 900; white-space: nowrap; line-height: 1; margin-top: 4px; }
         
         .m-stat-combo { 
-            display: flex; flex-direction: row; gap: 24px; flex-shrink: 0; align-items: center; padding: 0 8px;
+            display: flex; flex-direction: row; gap: 18px; flex-shrink: 0; align-items: center; padding: 0 8px;
         }
         .m-stat-combo-item { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
@@ -590,19 +637,71 @@
         
         #btn-auto-op.active { background: #10b981 !important; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5) !important; }
 
-        .micro-grid { display: flex; flex-direction: column; width: 100%; height: 100%; gap: 15px; position: relative; z-index: 2; }
-        .micro-center-column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 20px; z-index: 10; padding-bottom: 30px; }
-        
-        @media (min-width: 769px) { 
-            .micro-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 40px; max-width: 1000px; margin: 0 auto; height: 100%; max-height: 600px; } 
+        .micro-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            height: 100%;
+            max-height: 600px;
+            position: relative;
+            z-index: 2;
+            align-items: stretch;
         }
-        @media (max-width: 768px) { 
-            .micro-grid { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 5px; width: 100%; height: auto; } 
-            .micro-grid .sector-card { flex: none; min-height: 250px; } 
-            .micro-center-column { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; padding: 10px 0; }
+        .micro-center-column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 20px; z-index: 10; padding-bottom: 30px; }
+
+        @media (min-width: 960px) { 
+            .economy-grid { grid-template-columns: 1fr 140px 1fr; gap: 40px; }
+            .bank-node { width: 140px; height: 140px; }
+            .bank-icon { font-size: 2.5rem; }
+            .bank-label { font-size: 0.85rem; }
+            .micro-grid { gap: 40px; } 
         }
 
-        #micro-view .main-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; gap: 30px; position: relative; overflow-y: auto; transition: all 0.5s ease; width: 100%; }
+        @media (max-width: 640px) { 
+            .micro-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: minmax(210px, 1fr) auto;
+                align-items: stretch;
+                gap: 8px;
+                padding: 4px;
+                width: 100%;
+                height: 100%;
+                max-height: none;
+            }
+            .micro-grid .card-boj { grid-column: 1; grid-row: 1; }
+            .micro-grid .card-bank { grid-column: 2; grid-row: 1; }
+            .micro-grid .sector-card { padding: 8px 6px; border-radius: 12px; min-height: 0; }
+            .micro-grid .sector-header { flex-direction: column; gap: 4px; margin-bottom: 8px; padding-bottom: 8px; }
+            .micro-grid .sector-title { font-size: 0.8rem; text-align: center; line-height: 1.2; }
+            .micro-grid .icon-box { width: 24px; height: 24px; font-size: 0.9rem; }
+            .micro-grid .bs-container { gap: 6px; }
+            .micro-center-column {
+                grid-column: 1 / 3;
+                grid-row: 2;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                justify-content: center;
+                align-items: stretch;
+                gap: 8px;
+                width: 100%;
+                padding: 4px 0 0 0;
+            }
+            .micro-center-column .m-stat-box {
+                flex: 1;
+                min-width: 0 !important;
+                padding: 10px 8px !important;
+            }
+            .micro-center-column .gauge-container {
+                width: 72px !important;
+                height: 44px !important;
+            }
+        }
+
+        #micro-view .main-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px 20px; gap: 20px; position: relative; overflow-y: auto; transition: all 0.5s ease; width: 100%; }
 
         .btn-buy-op { background: var(--money-color); }
         .btn-sell-op { background: var(--jgb-color); }
@@ -612,21 +711,30 @@
 
         .action-popup {
             position: absolute; top: 15%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 1.6rem; font-weight: 900; pointer-events: none; z-index: 9999;
-            opacity: 0; animation: action-anim 1.5s ease-out forwards;
-            background: rgba(255,255,255,0.85); padding: 16px 28px; border-radius: 16px;
+            font-size: 1.35rem; font-weight: 900; pointer-events: none; z-index: 9999;
+            opacity: 0; animation: action-anim 2.0s ease-out forwards;
+            background: rgba(255,255,255,0.94); padding: 14px 24px; border-radius: 16px;
             backdrop-filter: blur(4px); border: 2px solid rgba(0,0,0,0.1); white-space: nowrap;
             text-align: center; line-height: 1.4; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
         }
-        @keyframes action-anim { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -20px) scale(1.1); } 85% { opacity: 1; transform: translate(-50%, -20px); } 100% { opacity: 0; transform: translate(-50%, -50px); } }
+        @keyframes action-anim { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -20px) scale(1.08); } 85% { opacity: 1; transform: translate(-50%, -20px); } 100% { opacity: 0; transform: translate(-50%, -50px); } }
 
         /* Message Popups (Scrollable) */
         .info-message-popup {
             position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.98); 
-            padding: 30px; border-radius: 20px; text-align: left; font-weight: 500; color: var(--text-main); 
-            z-index: 10000; width: 45%; min-width: 320px; max-height: 85vh; overflow-y: auto; font-size: 1rem; 
-            line-height: 1.8; opacity: 0; pointer-events: auto; scrollbar-width: thin;
+            padding: 36px 30px 30px 30px; border-radius: 20px; text-align: left; font-weight: 500; color: var(--text-main); 
+            z-index: 10000; width: 46%; min-width: 320px; max-height: 85vh; overflow-y: auto; font-size: 1rem; 
+            line-height: 1.8; opacity: 0; pointer-events: auto; scrollbar-width: thin; cursor: default;
         }
+
+        .popup-close-btn {
+            position: absolute; top: 12px; right: 14px;
+            background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+            border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800;
+            cursor: pointer; z-index: 10001; transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); flex: none; width: auto;
+        }
+        .popup-close-btn:hover { background: #e2e8f0; color: #0f172a; transform: scale(1.05); }
 
         .deposit-message-popup { left: 20px; box-shadow: 10px 15px 40px rgba(0,0,0,0.2); border: 3px solid var(--money-color); animation: msg-popup-in-left 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; scrollbar-color: var(--money-color) #f1f5f9; }
         .debt-message-popup { right: 20px; box-shadow: -10px 15px 40px rgba(0,0,0,0.2); border: 3px solid var(--liability-color); animation: msg-popup-in-right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; scrollbar-color: var(--liability-color) #f1f5f9; }
@@ -650,8 +758,18 @@
         body.deposit-focus-mode .bs-bar#bank-deposit, body.deposit-focus-mode .bs-bar#bank-liab { opacity: 1 !important; filter: none !important; transform: scale(1.03); box-shadow: 0 0 30px rgba(16, 185, 129, 0.7); z-index: 100; }
         body.deposit-focus-mode #btn-deposit-focus { box-shadow: 0 0 15px var(--money-color); transform: scale(1.1); position: relative; z-index: 100; }
 
+        /* タッチデバイスでのホバーツールチップ残留防止 */
+        @media (hover: none) {
+            .btn-tooltip, .bank-tooltip {
+                display: none !important;
+            }
+            button:hover {
+                transform: none;
+            }
+        }
+
         /* Responsive UI adjustments for Mobile */
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
             html { font-size: 14px; }
             
             /* --- Macro View Adjustments --- */
@@ -666,12 +784,13 @@
             .bank-node { width: 50px; height: 50px; border-width: 1px; }
             .bank-icon { font-size: 1.2rem; } 
             .bank-label { display: none; }
+            .bank-profit-badge { font-size: 0.55rem; padding: 2px 5px; top: -10px; right: -12px; }
             
             .bs-bar { font-size: 0.8rem; }
             .bs-bar-content { font-size: 0.85rem; bottom: 0; }
             .bs-label { font-size: 0.7rem; padding: 4px 0; }
             
-            .total-stats { flex-wrap: wrap; justify-content: center; gap: 8px; }
+            .total-stats { flex-wrap: wrap; justify-content: center; gap: 6px; }
             .total-stats button { flex: 0 0 auto; }
             
             .control-deck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; justify-content: stretch; }
@@ -680,40 +799,74 @@
             .control-deck .control-group:nth-child(2) { grid-column: 1; grid-row: 2; }
             .control-deck .control-group:nth-child(3) { grid-column: 2; grid-row: 1 / 3; }
             
-            button { padding: 8px 4px; font-size: 0.75rem; }
+            button { padding: 8px 4px; font-size: 0.74rem; }
             .btn-row { gap: 4px; }
             
-            .app-title { font-size: 1rem; margin-bottom: 6px; width: 100%; justify-content: center; } 
-            .header-content { flex-direction: column; } 
-            .stat-label { font-size: 0.6rem; }
+            .app-title { font-size: 1rem; margin-bottom: 4px; width: 100%; justify-content: center; } 
+            .header-content { flex-direction: column; gap: 6px; } 
+            .stat-label { font-size: 0.58rem; }
 
             /* --- Popup Adjustments for Mobile --- */
-            .action-name-popup { font-size: 1rem; padding: 8px 12px; max-width: 160px; white-space: normal; line-height: 1.3; }
+            .action-name-popup {
+                position: fixed;
+                top: 24%;
+                left: 50%;
+                width: max-content;
+                max-width: 90vw;
+                font-size: 0.95rem;
+                padding: 10px 16px;
+                white-space: normal;
+                line-height: 1.35;
+            }
             .action-name-popup small { font-size: 0.75em; }
-            .status-message-popup { font-size: 1.2rem; padding: 10px 20px; top: -80px; width: 90%; white-space: normal; text-align: center; }
+
+            .action-popup {
+                width: max-content;
+                max-width: 90vw;
+                font-size: 1rem;
+                padding: 12px 16px;
+                white-space: normal;
+                line-height: 1.35;
+            }
+
+            .status-message-popup {
+                top: 16%;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 0.9rem;
+                line-height: 1.4;
+                padding: 10px 16px;
+                border-radius: 20px;
+                width: max-content;
+                max-width: 92vw;
+                white-space: normal;
+                text-align: center;
+                animation: status-popup-appear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            }
+            .status-mobile-br { display: inline; }
+            .status-main-text { font-size: 0.95rem; font-weight: 900; }
+            .status-sub-text { font-size: 0.78rem; font-weight: 700; }
 
             /* --- Micro View Adjustments --- */
-            #micro-view .header { padding: 8px; }
-            #micro-view .micro-layout-row { flex-direction: column; align-items: stretch !important; gap: 8px; }
-            #micro-header-left { flex-direction: row !important; align-items: center !important; justify-content: center !important; text-align: center; gap: 8px !important; }
-            #micro-view .back-btn { margin-bottom: 0; justify-content: center; padding-right: 8px; }
-            .micro-stats { flex-wrap: wrap; justify-content: center; gap: 8px; }
-            .mc-title h2 { font-size: 0.9rem; text-align: center; margin: 0; }
-            .mc-title p { display: none; } 
-            .mc-body { padding: 6px; gap: 4px; }
-            .mc-col-hdr { font-size: 0.8rem; padding: 6px 0; }
-            .block { font-size: 0.75rem; padding: 4px; line-height: 1.2; text-align: center; }
-
+            #micro-view .header { padding: 8px 10px; }
+            #micro-view .micro-layout-row { flex-direction: column; align-items: stretch !important; gap: 6px; }
+            #micro-header-left { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; width: 100%; gap: 8px !important; }
+            #micro-header-left h1 { font-size: 1rem !important; }
+            .back-btn { margin-bottom: 0; justify-content: flex-start; padding: 4px 8px; background: #f1f5f9; border-radius: 8px; font-size: 0.8rem; }
+            .micro-stats { flex-wrap: wrap; justify-content: center; gap: 6px; }
+            .m-stat-combo { gap: 14px; padding: 0 4px; }
+            #btn-deposit-focus { font-size: 0.75rem !important; padding: 6px 10px !important; margin-left: 0 !important; }
             .micro-bar-label { font-size: clamp(0.55rem, 3vw, 0.75rem); }
 
-            #micro-view .main-container { padding: 10px; justify-content: flex-start; }
+            #micro-view .main-container { padding: 8px; gap: 8px; justify-content: flex-start; }
             
-            #micro-view .control-deck > .micro-layout-row { flex-direction: column; align-items: stretch !important; gap: 12px; }
+            #micro-view .control-deck { display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+            #micro-view .control-deck > .micro-layout-row { flex-direction: column; align-items: stretch !important; gap: 8px; }
             #micro-view .control-deck .control-group { width: 100%; margin: 0; }
-            #micro-view .control-deck .btn-row { display: flex; width: 100%; gap: 8px !important; }
-            .op-btn { flex: 1; padding: 8px; font-size: 0.75rem; margin: 0 !important; }
+            #micro-view .control-deck .btn-row { display: flex; width: 100%; gap: 6px !important; }
+            .op-btn { flex: 1; padding: 8px 4px; font-size: 0.72rem; margin: 0 !important; }
 
-            .info-message-popup { width: 95%; left: 2.5%; right: auto; font-size: 0.9rem; padding: 16px; transform: translateY(-50%); max-height: 80vh; }
+            .info-message-popup { width: 95%; left: 2.5%; right: auto; font-size: 0.9rem; padding: 36px 16px 16px 16px; transform: translateY(-50%); max-height: 80vh; }
         }
     </style>
 </head>
@@ -730,18 +883,18 @@
                 </div>
                 <div class="total-stats">
                     <div class="stat-item stat-debt-only">
-                        <span class="stat-label" style="text-align: right;">政府純資産<br>(貨幣・国債)</span>
+                        <span class="stat-label" style="text-align: right;">政府純金融資産<br>(政府預金−国債)</span>
                         <span id="govt-net-display" style="color: var(--liability-color)">0兆円</span>
                     </div>
                     <div class="stat-item stat-money-only">
-                        <span class="stat-label" style="text-align: right;">民間純資産<br>(貨幣・国債)</span>
+                        <span class="stat-label" style="text-align: right;">民間非銀行純金融資産<br>(預金・国債−借入金)</span>
                         <span id="private-net-display" style="color: var(--asset-color)">0兆円</span>
                     </div>
-                    <button class="btn-japan" id="btn-japan">🇯🇵 現状<span class="btn-tooltip">現在の日本の大まかな<br>貨幣・国債の状況をセットします</span></button>
-                    <button class="btn-debt" id="btn-debt-focus">😱 政府負債<span class="btn-tooltip">政府の負債（国債）だけに<br>フォーカスして表示します</span></button>
-                    <button class="btn-money" id="btn-money-focus">💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説を表示します</span></button>
-                    <button class="btn-reset" id="reset-btn">リセット<span class="btn-tooltip">シミュレーションの状態を<br>初期化します</span></button>
-                    <button class="btn-reset" id="btn-help" style="border-radius: 50%; width: 32px; min-width: 32px; padding: 0; font-size: 1.1rem;">？<span class="btn-tooltip">このシミュレーターの<br>簡単な説明を表示します</span></button>
+                    <button class="btn-japan" id="btn-japan">🇯🇵 現状<span class="btn-tooltip">現在の日本の大まかな<br>貨幣・国債のバランスシートを再現します</span></button>
+                    <button class="btn-debt" id="btn-debt-focus">📊 政府債務と財政<span class="btn-tooltip">政府債務（国債）の会計上の側面と<br>マクロ経済上の論点を整理します</span></button>
+                    <button class="btn-money" id="btn-money-focus">💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説（money.html）を表示します</span></button>
+                    <button class="btn-reset" id="reset-btn">リセット<span class="btn-tooltip">シミュレーションの状態を<br>すべて0に初期化します</span></button>
+                    <button class="btn-reset" id="btn-help" style="border-radius: 50%; width: 32px; min-width: 32px; padding: 0; font-size: 1.1rem;">？<span class="btn-tooltip">このシミュレーターの<br>使い方を表示します</span></button>
                 </div>
             </div>
         </header>
@@ -762,12 +915,15 @@
                                     <span class="bs-bar-content" id="govt-asset-val">0</span>
                                 </div>
                             </div>
-                            <div class="bs-label" id="label-govt-asset">資産</div>
+                            <div class="bs-label" id="label-govt-asset">金融資産</div>
                         </div>
                         <div class="bs-column">
                             <div class="chart-container">
-                                <div class="bs-bar bar-liability" id="govt-liability-bar" style="height: 0%;">
+                                <div class="bs-bar bar-liability" id="govt-liability-bar" style="height: 0%; z-index: 2;">
                                     <span class="bs-bar-content" id="govt-liability-val">0</span>
+                                </div>
+                                <div class="bs-bar bar-interest" id="govt-interest-bar" style="height: 0%; z-index: 1;">
+                                    <span class="bs-bar-content" id="govt-interest-val">0</span>
                                 </div>
                             </div>
                             <div class="bs-label" id="label-govt-liability">負債</div>
@@ -777,31 +933,35 @@
 
                 <div class="center-column">
                     <div class="bank-node" id="bank-node">
+                        <div class="bank-profit-badge" id="bank-profit-badge">納付可 0兆</div>
                         <div class="bank-icon">🏦</div>
                         <div class="bank-label">銀行システム</div>
                         <div class="shockwave-ring" id="bank-shockwave"></div>
-                        <div class="bank-tooltip">🏦 銀行の内部を見る<br>クリックすると、日銀と民間銀行のやり取りを確認できます</div>
+                        <div class="bank-tooltip">🏦 銀行システム内部を見る<br>クリックすると、日本銀行と民間銀行の金融調節・国庫納付を確認できます</div>
                     </div>
                 </div>
 
                 <div class="sector-card sector-private" id="card-private">
                     <div class="sector-header">
                         <div class="icon-box" style="background: var(--private-color);">🏢</div>
-                        <div class="sector-title" id="private-sector-title">民間部門 (Private Sector)<span class="generation-info" id="private-generation-info">家計＋企業（非金融部門）</span></div>
+                        <div class="sector-title" id="private-sector-title">民間非銀行部門 (Non-Bank Private)<span class="generation-info" id="private-generation-info">家計＋企業等（※銀行を除く非金融部門）</span></div>
                     </div>
                     <div class="bs-container">
                         <div class="bs-column">
                             <div class="chart-container">
-                                <div class="bs-bar bar-asset" id="private-asset-bar" style="height: 0%; z-index: 2;">
+                                <div class="bs-bar bar-asset" id="private-asset-bar" style="height: 0%; z-index: 3;">
                                     <span class="bs-bar-content" id="private-asset-val">0</span>
                                 </div>
-                                <div class="bs-bar bar-bond" id="private-bond-bar" style="height: 0%; z-index: 1;">
+                                <div class="bs-bar bar-bond" id="private-bond-bar" style="height: 0%; z-index: 2;">
                                     <span class="bs-bar-content" style="bottom: auto; top: 5px; color: white;">
                                         国債<br><span id="private-bond-val">0</span>
                                     </span>
                                 </div>
+                                <div class="bs-bar bar-interest" id="private-interest-bar" style="height: 0%; z-index: 1;">
+                                    <span class="bs-bar-content" id="private-interest-val">0</span>
+                                </div>
                             </div>
-                            <div class="bs-label" id="label-private-asset">資産</div>
+                            <div class="bs-label" id="label-private-asset">金融資産</div>
                         </div>
                         <div class="bs-column">
                             <div class="chart-container">
@@ -820,47 +980,56 @@
             <div class="control-group">
                 <div class="group-label" style="color: var(--govt-color)">政府アクション</div>
                 <div class="btn-row">
-                    <button class="btn-borrow" id="btn-govt-borrow">📉 国債発行<span class="btn-tooltip">政府が銀行に国債を引き受けさせ、<br>資金（政府預金）を調達します</span></button>
-                    <button class="btn-repay" id="btn-govt-repay">↩️ 償還<span class="btn-tooltip">政府が銀行保有の国債を償還し、<br>政府の負債と資産を減らします</span></button>
+                    <button class="btn-borrow" id="btn-govt-borrow">📉 国債発行(銀行引受)<span class="btn-tooltip">政府が民間銀行に国債を発行し、<br>日銀当座預金を通じて政府預金を調達します</span></button>
+                    <button class="btn-repay" id="btn-govt-repay">↩️ 債務償還<span class="btn-tooltip">政府が銀行部門保有の国債を償還し、<br>政府の負債と政府預金を減らします</span></button>
                 </div>
                 <div class="btn-row">
-                    <button class="btn-spend" id="btn-govt-spend">💸 財政支出<span class="btn-tooltip">政府が事業や給付などで民間に支払いを行い、<br>民間の預金を増やします</span></button>
-                </div>
-            </div>
-
-            <div class="control-group">
-                <div class="group-label" style="color: var(--text-sub)">民間向け国債取引</div>
-                <div class="btn-row">
-                    <button class="btn-bond" id="btn-bond-buy">📜 国債購入<span class="btn-tooltip">民間が自らの預金を使って、<br>政府から新たに国債を購入します</span></button>
-                    <button class="btn-redeem" id="btn-bond-sell">💰 国債償還<span class="btn-tooltip">政府が民間保有の国債を償還し、<br>民間の預金として資金を戻します</span></button>
+                    <button class="btn-spend" id="btn-govt-spend">💸 財政支出<span class="btn-tooltip">政府が公共事業や給付等で民間非銀行部門に支払いを行い、<br>民間の銀行預金（マネーストック）を増やします</span></button>
+                    <button class="btn-interest" id="btn-govt-interest">💰 国債金利<span class="btn-tooltip">元本の国債とは別に「国債金利」の負債を100兆円計上し、<br>国債の保有比率に応じて各部門の資産へ100兆円を分配します</span></button>
+                    <button class="btn-interest-pay" id="btn-govt-interest-pay">💳 金利支払<span class="btn-tooltip">計上された「国債金利」の負債を100兆円単位で償還するため、<br>政府預金から保有比率に応じて各部門へ支払いを行います</span></button>
                 </div>
             </div>
 
             <div class="control-group">
-                <div class="group-label" style="color: var(--private-color)">民間アクション</div>
+                <div class="group-label" style="color: var(--text-sub)">民間非銀行・国債取引</div>
                 <div class="btn-row">
-                    <button class="btn-borrow" id="btn-private-borrow">📉 銀行借入<span class="btn-tooltip">銀行が民間に貸し出しを行う瞬間に、<br>新たな預金（マネー）が創造されます</span></button>
-                    <button class="btn-repay" id="btn-private-repay">↩️ 借金返済<span class="btn-tooltip">民間が銀行へ借金を返済すると、<br>その分の預金（マネー）が消滅します</span></button>
+                    <button class="btn-bond" id="btn-bond-buy">📜 国債購入<span class="btn-tooltip">民間非銀行部門（家計・企業等）が預金を使って国債を購入します。<br>民間預金が政府預金へ移動します（信用創造は伴いません）</span></button>
+                    <button class="btn-redeem" id="btn-bond-sell">💰 国債償還<span class="btn-tooltip">政府が民間非銀行部門保有の国債を償還し、<br>民間の預金として資金を戻します</span></button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="group-label" style="color: var(--private-color)">民間非銀行アクション</div>
+                <div class="btn-row">
+                    <button class="btn-borrow" id="btn-private-borrow">📉 銀行借入(信用創造)<span class="btn-tooltip">銀行が企業や家計に融資を行うことで、<br>同額の預金通貨（マネーストック）が新規に記帳・創造されます</span></button>
+                    <button class="btn-repay" id="btn-private-repay">↩️ 借入返済(信用収縮)<span class="btn-tooltip">民間非銀行部門が銀行へ融資を返済すると、<br>銀行の貸出債権と民間預金が同時に相殺・消滅します</span></button>
                 </div>
                 <div class="btn-row">
-                    <button class="btn-tax" id="btn-tax">🏛️ 納税<span class="btn-tooltip">民間が政府に税金を納めることで、<br>民間の預金が政府預金へと移ります</span></button>
+                    <button class="btn-tax" id="btn-tax">🏛️ 納税<span class="btn-tooltip">民間非銀行部門が税金を納めることで民間預金が減少し、<br>銀行の日銀当預を通じて政府預金へと資金が移動します</span></button>
                 </div>
             </div>
         </div>
 
-        <!-- iframe表示用コンテナ -->
+        <!-- =======================================================
+             別ソース money.html 読み込み用コンテナ
+             ======================================================= -->
         <div id="iframe-container" class="iframe-container">
-            <iframe id="money-iframe"></iframe>
+            <iframe 
+                id="money-report-iframe" 
+                src="money.html" 
+                style="width: 100%; height: 100%; border: none; display: block;"
+                title="民間貨幣レポート">
+            </iframe>
         </div>
 
         <div class="overlay" id="intro-overlay">
             <div class="modal">
                 <h2>Money Creation Simulator</h2>
                 <p>
-                    このツールは、現代の経済において「お金」がどのように生まれ（信用創造）、どのように循環し、どのように消滅するかをシミュレーションします。<br><br>
-                    <strong>🏦 中央の銀行：</strong> クリックすると、日本銀行と民間銀行の間のミクロな動き（金融政策）を確認できます。<br><br>
-                    <strong>📉 借入：</strong> 銀行からお金を借りると、その瞬間に預金という貨幣が「創造」されます。<br>
-                    <strong>💸 支出：</strong> 政府が支出し、民間にお金が渡る様子を観察してください。
+                    このツールは、政府・中央銀行（日銀）・民間銀行・<strong>民間非銀行部門（家計・企業）</strong>の4部門の複式簿記（バランスシート）がどのように連動し、貨幣が生まれ・循環・消滅するかを可視化するシミュレーターです。<br><br>
+                    <strong>🏦 中央の銀行アイコン：</strong> クリックすると、日本銀行と民間銀行の間のミクロな資金決済や金融調節（公開市場操作・短期金利誘導・国庫納付）を確認できます。<br><br>
+                    <strong>💰 国債金利 / 💳 金利支払：</strong> 発行済み国債に対して「国債金利（未払利息）」の負債が政府に計上され、同額が国債保有者の資産に増加します。政府預金から支払われた日銀保有分の金利は、日銀の「純利益」となり<strong>国庫納付金</strong>として政府預金へ還流します。<br><br>
+                    <strong>📉 銀行借入 / 💸 財政支出 / 🏛️ 納税：</strong> 銀行の信用創造や、政府と民間非銀行部門のやり取りがバランスシートをどう動かすかを観察できます。
                 </p>
                 <button class="modal-btn" id="btn-close-intro">閉じる</button>
             </div>
@@ -894,11 +1063,11 @@
                     </div>
 
                     <button class="btn-money" id="btn-deposit-focus" style="align-self: center; margin-left: 4px; font-size: 0.85rem; padding: 8px 16px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; box-shadow: var(--shadow-sm); border: 1px solid rgba(13,148,136,0.2);">
-                        💰 民間銀行貨幣
-                        <span class="btn-tooltip">民間銀行の貨幣（準備預金）に<br>関する解説を表示します</span>
+                        💰 金融調節と準備預金
+                        <span class="btn-tooltip">日銀当座預金と金融調節（オペ）の<br>実務的な仕組みを解説します</span>
                     </button>
                     
-                    <button class="btn-reset" id="btn-micro-help" style="border-radius: 50%; width: 32px; min-width: 32px; height: 32px; padding: 0; font-size: 1.1rem; margin-left: 4px;">？<span class="btn-tooltip">日銀当預の需要が変動する<br>理由について説明します</span></button>
+                    <button class="btn-reset" id="btn-micro-help" style="border-radius: 50%; width: 32px; min-width: 32px; height: 32px; padding: 0; font-size: 1.1rem; margin-left: 4px;">？<span class="btn-tooltip">日銀当預の過不足と短期金融市場の<br>仕組みについて説明します</span></button>
                 </div>
             </div>
         </header>
@@ -912,24 +1081,27 @@
                     </div>
                     <div class="bs-container">
                         <div class="bs-column">
-                            <div class="chart-container" style="gap: 4px;">
+                            <div class="chart-container">
                                 <div class="bs-bar blk-jgb" id="boj-jgb" style="height: 0%;"></div>
+                                <div class="bs-bar blk-boj-loan" id="boj-loan" style="height: 0%;"></div>
+                                <div class="bs-bar blk-interest" id="boj-interest" style="height: 0%;"></div>
                             </div>
                             <div class="bs-label">資産</div>
                         </div>
                         <div class="bs-column">
-                            <div class="chart-container" style="gap: 4px;">
+                            <div class="chart-container">
+                                <div class="bs-bar blk-equity" id="boj-profit" style="height: 0%;"></div>
                                 <div class="bs-bar blk-money" id="boj-deposit" style="height: 0%;"></div>
                                 <div class="bs-bar blk-govt" id="boj-govt-deposit" style="height: 0%;"></div>
                             </div>
-                            <div class="bs-label">負債</div>
+                            <div class="bs-label">負債・純資産</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="micro-center-column">
                     <div class="m-stat-box" style="padding: 16px 20px;">
-                        <span class="m-stat-lbl" style="margin-bottom: 12px; font-size: 0.8rem;">国債金利</span>
+                        <span class="m-stat-lbl" style="margin-bottom: 12px; font-size: 0.8rem;">国債金利(長期)</span>
                         <div class="gauge-container" style="width: 90px; height: 54px; margin-bottom: 0;">
                             <svg viewBox="0 0 100 60" class="gauge-svg">
                                 <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
@@ -937,6 +1109,7 @@
                                 <circle cx="50" cy="50" r="5" fill="#1e293b"/>
                             </svg>
                         </div>
+                        <span style="font-size: 0.6rem; color: var(--text-sub); margin-top: 4px;">(日銀オペ・金利見通しで連動)</span>
                     </div>
 
                     <div class="m-stat-box" id="policy-rate-box" style="border-color: #fecaca; background: #fffcfc; min-width: 170px; position: relative; padding: 16px 20px;">
@@ -974,20 +1147,22 @@
                 <div class="sector-card card-bank">
                     <div class="sector-header">
                         <div class="icon-box" style="background: var(--micro-bank-color);">🏢</div>
-                        <div class="sector-title">民間銀行</div>
+                        <div class="sector-title">民間銀行部門</div>
                     </div>
                     <div class="bs-container">
                         <div class="bs-column">
-                            <div class="chart-container" style="gap: 4px;">
+                            <div class="chart-container">
                                 <div class="bs-bar blk-money" id="bank-deposit" style="height: 0%;"></div>
                                 <div class="bs-bar blk-jgb" id="bank-jgb" style="height: 0%;"></div>
                                 <div class="bs-bar blk-loan" id="bank-loan" style="height: 0%;"></div>
+                                <div class="bs-bar blk-interest" id="bank-interest" style="height: 0%;"></div>
                             </div>
                             <div class="bs-label">資産</div>
                         </div>
                         <div class="bs-column">
-                            <div class="chart-container" style="gap: 4px;">
+                            <div class="chart-container">
                                 <div class="bs-bar blk-liab" id="bank-liab" style="height: 0%;"></div>
+                                <div class="bs-bar blk-boj-loan" id="bank-boj-borrowing" style="height: 0%;"></div>
                             </div>
                             <div class="bs-label">負債</div>
                         </div>
@@ -997,20 +1172,21 @@
         </div>
 
         <div class="control-deck">
-            <div class="micro-layout-row" style="justify-content: center; overflow: visible; flex-wrap: wrap; gap: 30px; align-items: flex-start;">
+            <div class="micro-layout-row" style="justify-content: center; overflow: visible; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
                 <div class="control-group">
-                    <div class="group-label" style="color: var(--boj-color)">中央銀行アクション</div>
-                    <div class="btn-row" style="gap: 15px;">
-                        <button class="btn-money op-btn btn-buy-op" id="btn-buy-op"><span>📈 買いオペ (国債買取)</span><span class="btn-tooltip">日銀が民間銀行から国債を買い取り、<br>当座預金を供給して金利を下げます。</span></button>
-                        <button class="btn-bond op-btn btn-sell-op" id="btn-sell-op"><span>📉 売りオペ (国債売却)</span><span class="btn-tooltip">日銀が民間銀行へ国債を売却し、<br>当座預金を吸収して金利を上げます。</span></button>
+                    <div class="group-label" style="color: var(--boj-color)">中央銀行アクション（公開市場操作・国庫納付）</div>
+                    <div class="btn-row" style="gap: 10px;">
+                        <button class="btn-money op-btn btn-buy-op" id="btn-buy-op"><span>📈 買いオペ (資金供給)</span><span class="btn-tooltip">日銀が民間銀行から国債等を買い取り、<br>日銀当座預金を供給して金利低下を促します。</span></button>
+                        <button class="btn-bond op-btn btn-sell-op" id="btn-sell-op"><span>📉 売りオペ (資金吸収)</span><span class="btn-tooltip">日銀が民間銀行へ国債等を売却し、<br>日銀当座預金を吸収して金利上昇を促します。</span></button>
+                        <button class="op-btn btn-treasury-pay" id="btn-treasury-pay"><span>🏛️ 国庫納付 (純利益→政府)</span><span class="btn-tooltip">日銀が受け取った国債利息（純利益）を<br>国庫納付金として政府預金へ納付（還流）します。</span></button>
                     </div>
                 </div>
                 
                 <div class="control-group">
-                    <div class="group-label" style="color: var(--micro-bank-color)">民間銀行の市場動向</div>
-                    <div class="btn-row" style="gap: 15px;">
-                        <button class="op-btn" id="btn-demand-inc" style="background: #e11d48; color: white;"><span>🔥 資金需要 強い(当預不足)</span><span class="btn-tooltip">日銀当預を調達したい銀行が多くなり、<br>「少し高い金利を払ってでも借りたい」となるため<br>銀行間の金利（コール金利）が上昇します。</span></button>
-                        <button class="op-btn" id="btn-demand-dec" style="background: #0d9488; color: white;"><span>🧊 資金需要 弱い(当預余剰)</span><span class="btn-tooltip">余った日銀当預を貸出したい銀行が多くなり、<br>「金利を下げてでも貸したい」となるため<br>銀行間の金利（コール金利）が低下します。</span></button>
+                    <div class="group-label" style="color: var(--micro-bank-color)">短期金融市場（コール市場）の需給変動</div>
+                    <div class="btn-row" style="gap: 10px;">
+                        <button class="op-btn" id="btn-demand-inc" style="background: #e11d48; color: white;"><span>🔥 資金需要 強い(当預不足)</span><span class="btn-tooltip">決済集中や現金引出等で日銀当預を借りたい銀行が増え、<br>短期金融市場の金利（コール金利）が上昇します。</span></button>
+                        <button class="op-btn" id="btn-demand-dec" style="background: #0d9488; color: white;"><span>🧊 資金需要 弱い(当預余剰)</span><span class="btn-tooltip">日銀当預が余り、低い金利でも貸したい銀行が増えるため、<br>短期金融市場の金利（コール金利）が低下します。</span></button>
                     </div>
                 </div>
             </div>
@@ -1018,21 +1194,19 @@
         
         <div class="overlay" id="micro-intro-overlay">
             <div class="modal">
-                <h2>日銀当座預金の「需要」とは？</h2>
+                <h2>日銀当座預金の過不足と金融調節・国庫納付</h2>
                 <p>
-                    銀行は、預金の引き出しや他の銀行への送金に備えるための「準備金」として、日銀に専用の口座（日銀当座預金）を持っています。この準備金がどれくらい必要か（需要）は、日々の経済活動によって変化します。<br><br>
+                    民間銀行は、銀行間の振込決済や現金の引き出し、および「準備預金制度」で定められた所要準備額を満たすために、日本銀行に専用の口座（日銀当座預金）を持っています。<br><br>
                     
-                    <strong>📈 貸出の増減（景気の変動）</strong><br>
-                    銀行がお金を貸して世の中の「預金」が増えると、銀行はルール（準備預金制度）により多くの準備金を確保しておく必要があり、需要が高まります。逆に、借金の返済が進んで世の中の預金が減ると、必要な準備金も減り、需要は低下します。<br><br>
+                    <strong>1. 日銀当座預金が増減する要因</strong><br>
+                    ・<strong>銀行券（現金）要因：</strong> 連休前や年末に預金者がATMで現金を引き出すと、銀行は日銀当預を取り崩して現金を補充するため、当預残高は減少します。<br>
+                    ・<strong>財政等要因：</strong> 納税や新発国債の発行があると、民間銀行の日銀当預から「政府預金」へ資金が移動するため当預が減少し、逆に年金支給や公共事業（財政支出）があると民間銀行へ当預が流入します。<br><br>
                     
-                    <strong>🏢 決済の集中</strong><br>
-                    給料日（五十日）や月末などは一斉に振込が行われます。銀行同士で大量の資金（日銀当預）のやり取りが発生するため、一時的に多めの準備金を手元に置いておきたい銀行が増え、需要が高まります。<br><br>
-                    
-                    <strong>🏛️ 納税と 💸 財政支出</strong><br>
-                    私たちが税金を払うと、民間銀行から「政府の口座」へと準備金が移動するため、銀行の資金が不足しがちになります（需要増）。逆に、政府が年金や公共事業などで支払い（財政支出）を行うと、民間銀行に準備金が振り込まれ、資金が余りやすくなります（需要減）。<br><br>
+                    <strong>2. 短期金融市場と常設ファシリティ（コリドー）</strong><br>
+                    個々の銀行で資金の過不足が生じると、銀行同士でお金を融通し合う「コール市場」で貸し借りが行われ、ここで決まる金利が<strong>コール金利（短期政策金利）</strong>です。<br><br>
 
-                    <strong>👉 日銀の役割とコール金利</strong><br>
-                    こうした需要の変化によって「銀行間でお金を貸し借りする金利（コール金利）」が上がったり下がったりします。日銀は、国債を売買（オペ）して準備金の量を調整し、このコール金利が目標からズレないようコントロールしているのです。
+                    <strong>3. 日銀の純利益と「国庫納付金」</strong><br>
+                    政府が日本銀行保有の国債に対して利息を支払うと、日銀の純資産に<strong>純利益</strong>が計上されます。実務では、日銀の剰余金（経費や当座預金への付利等を除く）は決算時に<strong>「国庫納付金」</strong>として政府預金へ納付されるため、日銀保有分の国債利払いは実質的に政府へ還流する仕組みになっています。
                 </p>
                 <button class="modal-btn" id="btn-close-micro-intro">閉じる</button>
             </div>
@@ -1049,23 +1223,33 @@
 
             const els = {
                 govtLBar: document.getElementById('govt-liability-bar'),
+                govtIBar: document.getElementById('govt-interest-bar'),
                 govtABar: document.getElementById('govt-asset-bar'),
                 privLBar: document.getElementById('private-liability-bar'),
                 privABar: document.getElementById('private-asset-bar'),
                 privBBar: document.getElementById('private-bond-bar'),
+                privIBar: document.getElementById('private-interest-bar'),
                 displayGovtNet: document.getElementById('govt-net-display'),
                 displayPrivNet: document.getElementById('private-net-display'),
                 bankNode: document.getElementById('bank-node'),
+                bankProfitBadge: document.getElementById('bank-profit-badge'),
                 shockwave: document.getElementById('bank-shockwave'),
                 cardGovt: document.getElementById('card-govt'),
                 cardPriv: document.getElementById('card-private'),
             };
 
             const miEls = {
-                bojJgb: document.getElementById('boj-jgb'), bojDep: document.getElementById('boj-deposit'),
+                bojJgb: document.getElementById('boj-jgb'),
+                bojLoan: document.getElementById('boj-loan'),
+                bojInterest: document.getElementById('boj-interest'),
+                bojProfit: document.getElementById('boj-profit'),
+                bojDep: document.getElementById('boj-deposit'),
                 bojGovt: document.getElementById('boj-govt-deposit'),
-                bankJgb: document.getElementById('bank-jgb'), bankDep: document.getElementById('bank-deposit'),
-                bankLiab: document.getElementById('bank-liab'), 
+                bankJgb: document.getElementById('bank-jgb'),
+                bankDep: document.getElementById('bank-deposit'),
+                bankInterest: document.getElementById('bank-interest'),
+                bankLiab: document.getElementById('bank-liab'),
+                bankBojBorrow: document.getElementById('bank-boj-borrowing'),
                 bankLoan: document.getElementById('bank-loan'),
                 totalMoney: document.getElementById('total-money'),
                 marketTotal: document.getElementById('market-jgb-total')
@@ -1073,46 +1257,44 @@
 
             // =========================================================================
             // 厳密な複式簿記（4部門統合台帳）に基づくState管理
-            // -------------------------------------------------------------------------
-            // 【恒等式（常に成立）】
-            // 1. 日本銀行 (BOJ)    : 資産(boj.jgb) === 負債(boj.deposit + boj.govtDeposit)
-            // 2. 民間銀行 (Bank)   : 資産(bank.deposit + bank.jgb + bank.loans) === 負債(bank.liabilities)
-            // 3. 政府部門 (Govt)   : 資産(govt.asset = boj.govtDeposit), 負債(govt.liability = boj.jgb + bank.jgb + private.bonds)
-            // 4. 非金融民間部門     : 資産(private.asset = bank.liabilities + private.bonds), 負債(private.liability = bank.loans)
             // =========================================================================
-            let STATE = { govt: { asset: 0, liability: 0 }, private: { asset: 0, liability: 0, bonds: 0 } };
-            let microState = { boj: { jgb: 0, deposit: 0, govtDeposit: 0 }, bank: { jgb: 0, deposit: 0, liabilities: 0, loans: 0 } };
+            let STATE = {
+                govt: { asset: 0, liability: 0, interest: 0 },
+                private: { asset: 0, liability: 0, bonds: 0, interest: 0 }
+            };
+            let microState = {
+                boj: { jgb: 0, loans: 0, interest: 0, profit: 0, deposit: 0, govtDeposit: 0 },
+                bank: { jgb: 0, deposit: 0, interest: 0, liabilities: 0, bojBorrowing: 0, loans: 0 }
+            };
             const AMOUNT_STEP = 100;
             const MICRO_CONFIG = { step: 100, max: 800 };
-            
-            let policyRateAngle = 0; 
+
+            let policyRateAngle = 0;
             let bondYieldAngle = 0;
+
+            // 小数第1位までに丸めるヘルパー（浮動小数点誤差防止）
+            function round1(val) {
+                return Math.round(val * 10) / 10;
+            }
 
             // ミクロ台帳からマクロ表示用STATEを一貫して導出・同期する関数
             function syncLedger() {
-                // 日銀の当座預金と民間銀行の保有当座預金は常に一致
-                microState.bank.deposit = microState.boj.deposit;
-                // 政府資産 ＝ 日銀の政府預金
-                STATE.govt.asset = microState.boj.govtDeposit;
-                // 政府負債（国債発行残高） ＝ 日銀保有国債 ＋ 民間銀行保有国債 ＋ 非金融民間保有国債
-                STATE.govt.liability = microState.boj.jgb + microState.bank.jgb + STATE.private.bonds;
-                // 非金融民間部門の借入金 ＝ 民間銀行の貸出金
-                STATE.private.liability = microState.bank.loans;
-                // 非金融民間部門の総金融資産 ＝ 民間銀行預金(bank.liabilities) ＋ 非金融民間保有国債(private.bonds)
-                STATE.private.asset = microState.bank.liabilities + STATE.private.bonds;
+                microState.bank.deposit = round1(microState.boj.deposit);
+                microState.bank.bojBorrowing = round1(microState.boj.loans || 0);
+                STATE.govt.asset = round1(microState.boj.govtDeposit);
+                STATE.govt.liability = round1(microState.boj.jgb + microState.bank.jgb + STATE.private.bonds);
+                STATE.govt.interest = round1((microState.boj.interest || 0) + (microState.bank.interest || 0) + (STATE.private.interest || 0));
+                STATE.private.liability = round1(microState.bank.loans);
+                STATE.private.asset = round1(microState.bank.liabilities + STATE.private.bonds + (STATE.private.interest || 0));
             }
 
-            // 民間銀行が政府への送金（国債引受・納税・民間国債購入）を行う際、
-            // 手元の「日銀当預（bank.deposit）」が不足していれば、
-            // ①民間銀行が保有国債を日銀に売却（買いオペによる流動性供給）、または
-            // ②リセット直後などで民間銀行が国債を持っていない場合は、国債発行と同時に日銀が買いオペで当預を供給
-            // することで、どの状態から操作しても複式簿記（資産＝負債）が1円もズレないようにする補助関数
+            // 決済時の当座預金確保（民間銀行全体の当座預金が不足した場合の市場オペ・共通担保資金供給・補完貸付）
             function ensureBankReserves(requiredAmount, allowSimultaneousRepo = false) {
                 if (microState.bank.deposit >= requiredAmount) {
-                    return { ok: true, autoRepo: false };
+                    return { ok: true, autoRepo: false, type: 'none' };
                 }
                 const shortage = requiredAmount - microState.bank.deposit;
-                // 民間銀行が手持ちの国債を日銀へ売却（オペ）して決済資金（日銀当預）を調達できる場合
+                
                 if (microState.bank.jgb >= shortage) {
                     microState.bank.jgb -= shortage;
                     microState.bank.deposit += shortage;
@@ -1120,26 +1302,65 @@
                     microState.boj.deposit += shortage;
                     return { ok: true, autoRepo: true, type: 'boj_buy' };
                 }
-                // 新規国債発行時など、民間銀行が引き受けた国債を即座に日銀へ買いオペに出して決済資金を調達する場合
+
                 if (allowSimultaneousRepo) {
                     return { ok: true, autoRepo: true, type: 'simultaneous_repo' };
                 }
-                return { ok: false };
+
+                let usedRepo = false;
+                if (microState.bank.jgb > 0) {
+                    const fromJgb = microState.bank.jgb;
+                    microState.bank.jgb = 0;
+                    microState.bank.deposit += fromJgb;
+                    microState.boj.jgb += fromJgb;
+                    microState.boj.deposit += fromJgb;
+                    usedRepo = true;
+                }
+
+                const remainingShortage = requiredAmount - microState.bank.deposit;
+                if (remainingShortage > 0) {
+                    microState.boj.loans = (microState.boj.loans || 0) + remainingShortage;
+                    microState.boj.deposit += remainingShortage;
+                    microState.bank.bojBorrowing = (microState.bank.bojBorrowing || 0) + remainingShortage;
+                    microState.bank.deposit += remainingShortage;
+                    return { ok: true, autoRepo: true, type: usedRepo ? 'boj_buy_and_loan' : 'boj_loan' };
+                }
+
+                return { ok: true, autoRepo: true, type: 'boj_buy' };
+            }
+
+            function settleBojLoansIfSurplus() {
+                if ((microState.boj.loans || 0) > 0 && microState.bank.deposit > 0) {
+                    const repayAmt = Math.min(microState.boj.loans, microState.bank.deposit);
+                    microState.boj.loans -= repayAmt;
+                    microState.boj.deposit -= repayAmt;
+                    microState.bank.bojBorrowing -= repayAmt;
+                    microState.bank.deposit -= repayAmt;
+                }
+            }
+
+            function getAutoOpNote(res) {
+                if (!res || !res.autoRepo) return '';
+                if (res.type === 'boj_buy' || res.type === 'simultaneous_repo') {
+                    return '<br><small style="color:#0d9488; font-weight:800;">※日銀当預の不足を補うため、流通市場での買いオペ（資金供給）を実施</small>';
+                }
+                if (res.type === 'boj_loan' || res.type === 'boj_buy_and_loan') {
+                    return '<br><small style="color:#b45309; font-weight:800;">※日銀当預の不足を補うため、日銀貸出（共通担保オペ・補完貸付）を実施</small>';
+                }
+                return '';
             }
 
             // --- Setup Initial State (日本現状) ---
             const setJapanState = () => {
-                // 日本銀行: 資産(国債 600) === 負債(日銀当預 600 + 政府預金 0)
-                // 民間銀行: 資産(日銀当預 600 + 国債 300 + 貸出金 600 = 1500) === 負債(民間預金 1500)
-                // 非金融民間: 資産(民間預金 1500 + 国債 400 = 1900), 負債(借入金 600) -> 純資産 +1300
-                // 政府部門: 資産(政府預金 0), 負債(国債 600 + 300 + 400 = 1300) -> 純資産 -1300
                 STATE.private.bonds = 400;
+                STATE.private.interest = 0;
+                STATE.govt.interest = 0;
                 microState = {
-                    boj: { jgb: 600, deposit: 600, govtDeposit: 0 },
-                    bank: { jgb: 300, deposit: 600, liabilities: 1500, loans: 600 }
+                    boj: { jgb: 600, loans: 0, interest: 0, profit: 0, deposit: 600, govtDeposit: 0 },
+                    bank: { jgb: 300, deposit: 600, interest: 0, liabilities: 1500, bojBorrowing: 0, loans: 600 }
                 };
                 syncLedger();
-                updateInterestRate(-30, true); 
+                updateInterestRate(-30, true);
                 updatePolicyTarget(-30);
                 updateUI();
                 updateMicroUI();
@@ -1147,9 +1368,11 @@
 
             const setResetState = () => {
                 STATE.private.bonds = 0;
+                STATE.private.interest = 0;
+                STATE.govt.interest = 0;
                 microState = {
-                    boj: { jgb: 0, deposit: 0, govtDeposit: 0 },
-                    bank: { jgb: 0, deposit: 0, liabilities: 0, loans: 0 }
+                    boj: { jgb: 0, loans: 0, interest: 0, profit: 0, deposit: 0, govtDeposit: 0 },
+                    bank: { jgb: 0, deposit: 0, interest: 0, liabilities: 0, bojBorrowing: 0, loans: 0 }
                 };
                 syncLedger();
                 updateInterestRate(0, true);
@@ -1161,13 +1384,13 @@
             const updatePolicyTarget = (value) => {
                 const slider = document.getElementById('policy-target-slider');
                 const targetGroup = document.getElementById('target-group');
-                if(slider) slider.value = value;
-                if(targetGroup) targetGroup.style.transform = `rotate(${value}deg)`;
+                if (slider) slider.value = value;
+                if (targetGroup) targetGroup.style.transform = `rotate(${value}deg)`;
             };
 
             document.getElementById('policy-target-slider').addEventListener('input', (e) => {
                 const targetGroup = document.getElementById('target-group');
-                if(targetGroup) targetGroup.style.transform = `rotate(${e.target.value}deg)`;
+                if (targetGroup) targetGroup.style.transform = `rotate(${e.target.value}deg)`;
             });
 
             // --- オートオペ ---
@@ -1181,7 +1404,7 @@
                     btnAutoOp.classList.add('active');
                     btnAutoOp.textContent = '🔄 金融調節 ON';
                     autoOpInterval = setInterval(checkAndRunAutoOp, 1000);
-                    showMicroAction('🔄 金融調節(オペ)を開始<br><small>決定された目標金利に合わせるよう、<br>日銀が市場で国債を自動売買します</small>', '#10b981');
+                    showMicroAction('🔄 金融調節(オペ)を開始<br><small>誘導目標に短期金利を近づけるよう、<br>日銀が公開市場操作を自動実行します</small>', '#10b981');
                 } else {
                     btnAutoOp.classList.remove('active');
                     btnAutoOp.textContent = '🔄 金融調節 OFF';
@@ -1214,7 +1437,7 @@
             };
 
             setJapanState();
-            showStatusMessage('現在の日本の貨幣状況を再現');
+            showStatusMessage('日本の金融バランスシート（概数）をセットしました');
 
             // --- Navigation ---
             els.bankNode.addEventListener('click', () => {
@@ -1231,7 +1454,7 @@
                     if (target) {
                         const el = document.createElement('div');
                         el.className = 'policy-target-popup';
-                        el.innerHTML = '🎯 金利誘導をやってみよう！<br><small style="font-size:0.8em; font-weight:600;">つまみで目標を決め、国債売買(オペ)で<br>実際の金利の針を目標に誘導してください</small>';
+                        el.innerHTML = '🎯 短期金利の誘導を体験しよう<br><small style="font-size:0.8em; font-weight:600;">スライダーで誘導目標を設定し、買いオペ・売りオペで<br>コール金利の針をコントロールできます</small>';
                         target.appendChild(el);
                         setTimeout(() => {
                             if (el && el.parentNode) {
@@ -1246,6 +1469,7 @@
 
             document.getElementById('btn-back-macro').addEventListener('click', () => {
                 document.body.classList.remove('deposit-focus-mode');
+                clearPopups();
                 syncLedger();
                 updateUI();
                 viewMicro.classList.add('view-hidden');
@@ -1255,7 +1479,7 @@
             const closeIframeMode = () => {
                 document.body.classList.remove('money-iframe-mode');
                 const btn = document.getElementById('btn-money-focus');
-                btn.innerHTML = '💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説を表示します</span>';
+                btn.innerHTML = '💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説（money.html）を表示します</span>';
                 btn.style.background = '';
             };
 
@@ -1270,31 +1494,62 @@
             // --- UI Update ---
             function updateUI() {
                 syncLedger();
-                const maxVal = Math.max(STATE.govt.liability, STATE.govt.asset, STATE.private.liability, STATE.private.asset);
+                const govtTotalLiab = round1(STATE.govt.liability + STATE.govt.interest);
+                const maxVal = Math.max(govtTotalLiab, STATE.govt.asset, STATE.private.liability, STATE.private.asset);
                 const currentScale = Math.max(2000, maxVal);
 
                 setBarContent(els.govtLBar, STATE.govt.liability, currentScale, '国債');
+                setBarContent(els.govtIBar, STATE.govt.interest, currentScale, '国債金利');
+                styleStackedBars([els.govtLBar, els.govtIBar], [STATE.govt.liability, STATE.govt.interest]);
+
                 setBarContent(els.govtABar, STATE.govt.asset, currentScale, '政府預金');
                 setBarContent(els.privLBar, STATE.private.liability, currentScale, '借入金');
                 
-                const cash = STATE.private.asset - STATE.private.bonds;
-                setBarContent(els.privABar, cash, currentScale, '貨幣');
+                const cash = round1(STATE.private.asset - STATE.private.bonds - STATE.private.interest);
+                setBarContent(els.privABar, cash, currentScale, '預金通貨');
                 setBarContent(els.privBBar, STATE.private.bonds, currentScale, '国債');
+                setBarContent(els.privIBar, STATE.private.interest, currentScale, '国債金利');
+                styleStackedBars(
+                    [els.privABar, els.privBBar, els.privIBar],
+                    [cash, STATE.private.bonds, STATE.private.interest]
+                );
 
-                if (STATE.private.bonds <= 0) {
-                    els.privABar.style.borderRadius = "8px 8px 0 0";
-                } else {
-                    els.privABar.style.borderRadius = "0 0 0 0";
-                    els.privBBar.style.borderRadius = "8px 8px 0 0";
+                // 日銀の納付可能純利益（受取確定分）がある場合、銀行ノードにバッジ表示
+                const payableProfit = round1(Math.max(0, (microState.boj.profit || 0) - (microState.boj.interest || 0)));
+                if (els.bankProfitBadge) {
+                    if (payableProfit > 0) {
+                        els.bankProfitBadge.textContent = `納付可 ${payableProfit}兆`;
+                        els.bankProfitBadge.style.display = 'block';
+                    } else {
+                        els.bankProfitBadge.style.display = 'none';
+                    }
                 }
 
-                const govtNet = STATE.govt.asset - STATE.govt.liability;
-                const privNet = STATE.private.asset - STATE.private.liability;
+                const govtNet = round1(STATE.govt.asset - govtTotalLiab);
+                const privNet = round1(STATE.private.asset - STATE.private.liability);
                 
                 els.displayGovtNet.textContent = formatMoney(govtNet);
                 els.displayGovtNet.style.color = govtNet >= 0 ? 'var(--asset-color)' : 'var(--liability-color)';
                 els.displayPrivNet.textContent = formatMoney(privNet);
                 els.displayPrivNet.style.color = privNet >= 0 ? 'var(--asset-color)' : 'var(--liability-color)';
+            }
+
+            // 下から上に積み上がる複数バーの角丸・境界線を自動調整
+            function styleStackedBars(bars, values) {
+                let topVisibleIdx = -1;
+                values.forEach((v, i) => {
+                    if (v > 0) topVisibleIdx = i;
+                });
+                bars.forEach((bar, i) => {
+                    if (!bar || values[i] <= 0) return;
+                    if (i === topVisibleIdx) {
+                        bar.style.borderRadius = "8px 8px 0 0";
+                        bar.style.borderBottom = i > 0 ? "2px solid rgba(255,255,255,0.85)" : "none";
+                    } else {
+                        bar.style.borderRadius = "0 0 0 0";
+                        bar.style.borderBottom = i > 0 ? "2px solid rgba(255,255,255,0.85)" : "none";
+                    }
+                });
             }
 
             function setBarContent(bar, value, scale, label) {
@@ -1334,23 +1589,32 @@
             }
 
             function showActionName(cardId, text, color) {
-                const card = document.getElementById(cardId);
+                const isMobile = window.innerWidth <= 640;
+                const container = isMobile ? document.body : document.getElementById(cardId);
+                if (!container) return;
+                document.querySelectorAll('.action-name-popup').forEach(existing => existing.remove());
                 const el = document.createElement('div');
                 el.className = 'action-name-popup';
                 el.innerHTML = text;
                 if (color) el.style.color = color;
-                card.appendChild(el);
-                setTimeout(() => el.remove(), 1200);
+                container.appendChild(el);
+                setTimeout(() => { if (el.parentNode) el.remove(); }, 2300);
             }
 
             function showStatusMessage(text) {
                 const existing = document.querySelector('.status-message-popup');
                 if (existing) existing.remove();
-                const container = document.getElementById('bank-node');
                 const el = document.createElement('div');
                 el.className = 'status-message-popup';
-                el.textContent = text;
-                container.appendChild(el);
+                const escaped = String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                el.innerHTML = escaped.replace(
+                    /^(.+?)([（(][^）)]*[）)]\s*)$/,
+                    '<span class="status-main-text">$1</span><br class="status-mobile-br"><span class="status-sub-text">$2</span>'
+                );
+                document.body.appendChild(el);
                 setTimeout(() => { if (el && el.parentNode) { el.style.opacity = '0'; setTimeout(() => { if (el && el.parentNode) el.remove(); }, 500); } }, 3000);
             }
 
@@ -1387,19 +1651,35 @@
                 el.style.transform = "translateX(5px)";
                 setTimeout(() => el.style.transform = "translateX(-5px)", 50);
                 setTimeout(() => el.style.transform = "translateX(5px)", 100);
-                setTimeout(() => el.style.transform = "translateX(0)", 150);
+                setTimeout(() => el.style.transform = "", 150);
             }
 
-            // --- Actions (複式簿記完全対応) ---
+            // 政策金利（短期）と国債金利（長期）を日銀の金融調節・金利見通しのもとで連動させる関数
+            function updateInterestRate(value, isAbsolute = false) {
+                if (isAbsolute) {
+                    bondYieldAngle = value;
+                    policyRateAngle = value;
+                } else {
+                    bondYieldAngle += value;
+                    policyRateAngle += value;
+                }
+                
+                bondYieldAngle = Math.max(-45, Math.min(45, bondYieldAngle));
+                policyRateAngle = Math.max(-45, Math.min(45, policyRateAngle));
+
+                const bondNeedle = document.getElementById('gauge-needle-bond');
+                if (bondNeedle) bondNeedle.style.transform = `rotate(${bondYieldAngle}deg)`;
+                
+                setTimeout(() => {
+                    const policyNeedle = document.getElementById('gauge-needle-policy');
+                    if (policyNeedle) policyNeedle.style.transform = `rotate(${policyRateAngle}deg)`;
+                }, 200);
+            }
+
+            // --- Actions (4部門複式簿記完全整合版) ---
             const actions = {
                 borrow: (sector) => {
                     if (sector === 'govt') {
-                        // 政府が銀行に国債を発行して政府預金を調達する仕訳:
-                        // 1. 民間銀行に十分な日銀当預がある場合:
-                        //    民間銀行: 日銀当預 -100 / 国債 +100 (資産の入れ替え)
-                        //    日本銀行: 日銀当預 -100 / 政府預金 +100 (負債の入れ替え)
-                        // 2. リセット直後など民間銀行に日銀当預がない場合:
-                        //    民間銀行が国債を引き受けたと同時に日銀が買いオペで資金供給（boj.jgb +100, boj.govtDeposit +100）
                         const res = ensureBankReserves(AMOUNT_STEP, true);
                         if (res.type === 'simultaneous_repo') {
                             microState.boj.jgb += AMOUNT_STEP;
@@ -1409,193 +1689,368 @@
                             microState.bank.jgb += AMOUNT_STEP;
                             microState.boj.deposit -= AMOUNT_STEP;
                             microState.boj.govtDeposit += AMOUNT_STEP;
-                            updateInterestRate(10, false); // 当座預金が政府口座へ吸収されるためコール金利に上昇圧力
+                            updateInterestRate(8, false);
                         }
                         triggerCreationEffect();
                         createParticle(els.bankNode, els.govtABar, 'var(--asset-color)');
                         createParticle(els.bankNode, els.govtLBar, 'var(--liability-color)');
                         showPopup(els.govtABar, AMOUNT_STEP, 'asset');
                         showPopup(els.govtLBar, AMOUNT_STEP, 'liability');
-                        const subNote = res.type === 'simultaneous_repo'
-                            ? '銀行引受＋日銀オペにより政府預金を調達'
-                            : '銀行が日銀当預で国債を引受（政府預金が増加）';
-                        showActionName('card-govt', `🏛️ 政府が国債を発行<br><small>${subNote}</small>`, 'var(--liability-color)');
+                        const extraNote = getAutoOpNote(res);
+                        showActionName('card-govt', `🏛️ 政府が国債を発行(銀行引受)<br><small>日銀当預から政府預金へ資金が移動</small>${extraNote}`, 'var(--liability-color)');
                     } else {
-                        // 民間部門の銀行借入（信用創造）:
-                        // 民間銀行: 資産(貸出金 +100) / 負債(民間預金 +100)
-                        // 非金融民間: 資産(民間預金 +100) / 負債(借入金 +100)
                         microState.bank.loans += AMOUNT_STEP;
                         microState.bank.liabilities += AMOUNT_STEP;
-                        updateInterestRate(5, false); // 預金増加に伴い準備預金需要がわずかに増加
+                        updateInterestRate(5, false);
                         triggerCreationEffect();
                         createParticle(els.bankNode, els.privABar, 'var(--asset-color)');
                         createParticle(els.bankNode, els.privLBar, 'var(--liability-color)');
                         showPopup(els.privABar, AMOUNT_STEP, 'asset');
                         showPopup(els.privLBar, AMOUNT_STEP, 'liability');
-                        showActionName('card-private', '🏦 銀行が貸出を実行<br><small>新たな「預金」が誕生（信用創造）</small>', 'var(--liability-color)');
+                        showActionName('card-private', '🏦 銀行が融資を実行（信用創造）<br><small>貸出金と同時に新たな「預金通貨」を記帳</small>', 'var(--liability-color)');
                     }
                     updateUI();
                     updateMicroUI();
                 },
                 repay: (sector) => {
                     if (sector === 'govt') {
-                        // 銀行システム（民間銀行または日銀）が保有する国債の償還
                         const bankSystemJgb = microState.bank.jgb + microState.boj.jgb;
                         if (microState.boj.govtDeposit >= AMOUNT_STEP && bankSystemJgb >= AMOUNT_STEP) {
+                            microState.boj.govtDeposit -= AMOUNT_STEP;
                             if (microState.bank.jgb >= AMOUNT_STEP) {
-                                // 民間銀行保有分の国債を償還:
-                                // 政府預金 -100, 日銀当預 +100, 民間銀行の国債 -100 / 日銀当預 +100
-                                microState.boj.govtDeposit -= AMOUNT_STEP;
-                                microState.boj.deposit += AMOUNT_STEP;
                                 microState.bank.jgb -= AMOUNT_STEP;
                                 microState.bank.deposit += AMOUNT_STEP;
-                                updateInterestRate(-10, false);
+                                microState.boj.deposit += AMOUNT_STEP;
+                                updateInterestRate(-8, false);
                             } else {
-                                // 日銀保有分の国債を償還:
-                                // 政府預金 -100, 日銀保有国債 -100
-                                microState.boj.govtDeposit -= AMOUNT_STEP;
-                                microState.boj.jgb -= AMOUNT_STEP;
+                                const fromBank = microState.bank.jgb;
+                                const fromBoj = AMOUNT_STEP - fromBank;
+                                microState.bank.jgb = 0;
+                                microState.bank.deposit += fromBank;
+                                microState.boj.deposit += fromBank;
+                                microState.boj.jgb -= fromBoj;
                             }
-                            createParticle(els.bankNode, els.govtABar, 'var(--asset-color)');
-                            createParticle(els.bankNode, els.govtLBar, 'var(--liability-color)');
+                            settleBojLoansIfSurplus();
+                            createParticle(els.bankNode, els.govtABar, 'var(--asset-color)'); 
+                            createParticle(els.bankNode, els.govtLBar, 'var(--liability-color)'); 
                             showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
                             showPopup(els.govtLBar, -AMOUNT_STEP, 'liability');
-                            showActionName('card-govt', '💰 銀行保有の国債を償還<br><small>政府の負債と政府預金が減少</small>', '#f43f5e');
+                            showActionName('card-govt', '💰 銀行部門保有の国債を償還<br><small>政府負債と政府預金が減少</small>', '#f43f5e');
                             updateUI();
                             updateMicroUI();
                         } else {
                             shake(els.cardGovt);
+                            if (microState.boj.govtDeposit < AMOUNT_STEP) {
+                                showStatusMessage('⚠️ 政府預金が不足しています（先に「国債発行」または「納税」を行ってください）');
+                            } else {
+                                showStatusMessage('⚠️ 銀行部門が保有する償還対象の国債がありません');
+                            }
                         }
                     } else {
-                        // 民間部門の借入金返済（信用収縮）
-                        const currentCash = microState.bank.liabilities;
-                        if (microState.bank.loans >= AMOUNT_STEP && currentCash >= AMOUNT_STEP) {
+                        if (microState.bank.loans >= AMOUNT_STEP && microState.bank.liabilities >= AMOUNT_STEP) {
                             microState.bank.loans -= AMOUNT_STEP;
                             microState.bank.liabilities -= AMOUNT_STEP;
-                            updateInterestRate(-5, false); // 預金減少に伴い準備預金需要が低下
-                            createParticle(els.bankNode, els.privABar, 'var(--asset-color)');
-                            createParticle(els.bankNode, els.privLBar, 'var(--liability-color)');
+                            updateInterestRate(-5, false);
+                            createParticle(els.bankNode, els.privABar, 'var(--asset-color)'); 
+                            createParticle(els.bankNode, els.privLBar, 'var(--liability-color)'); 
                             showPopup(els.privABar, -AMOUNT_STEP, 'asset');
                             showPopup(els.privLBar, -AMOUNT_STEP, 'liability');
-                            showActionName('card-private', '💨 借金返済により<br><small>「預金」が消滅（信用収縮）</small>', '#f43f5e');
+                            showActionName('card-private', '💨 借入返済により預金が消滅<br><small>貸出金と預金通貨が相殺（信用収縮）</small>', '#f43f5e');
                             updateUI();
                             updateMicroUI();
                         } else {
                             shake(els.cardPriv);
+                            if (microState.bank.loans < AMOUNT_STEP) {
+                                showStatusMessage('⚠️ 民間非銀行部門の借入金がありません（先に「銀行借入」を行ってください）');
+                            } else {
+                                showStatusMessage('⚠️ 返済に必要な民間預金が不足しています');
+                            }
                         }
                     }
                 },
                 spend: () => {
-                    // 政府の財政支出:
-                    // 日本銀行: 政府預金 -100 / 日銀当預 +100
-                    // 民間銀行: 資産(日銀当預 +100) / 負債(民間預金 +100)
-                    // 非金融民間: 資産(民間預金 +100)
                     if (microState.boj.govtDeposit >= AMOUNT_STEP) {
                         microState.boj.govtDeposit -= AMOUNT_STEP;
                         microState.boj.deposit += AMOUNT_STEP;
                         microState.bank.deposit += AMOUNT_STEP;
                         microState.bank.liabilities += AMOUNT_STEP;
-                        updateInterestRate(-10, false); // 民間銀行に日銀当預が供給され、コール金利に低下圧力
+                        settleBojLoansIfSurplus();
+                        updateInterestRate(-10, false);
                         createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
                         createParticle(els.bankNode, els.privABar, 'var(--govt-color)');
                         showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
                         showPopup(els.privABar, AMOUNT_STEP, 'asset');
-                        showActionName('card-govt', '💸 財政支出を実行<br><small>日銀当預と民間預金が同時に増加</small>', 'var(--govt-color)');
+                        showActionName('card-govt', '💸 財政支出を実行<br><small>民間非銀行部門の預金と銀行の日銀当預が増加</small>', 'var(--govt-color)');
                         updateUI();
                         updateMicroUI();
                     } else {
                         shake(els.cardGovt);
+                        showStatusMessage('⚠️ 政府預金が不足しています（先に「国債発行」または「納税」を行ってください）');
                     }
                 },
                 tax: () => {
-                    // 民間部門の納税:
-                    // 非金融民間: 資産(民間預金 -100)
-                    // 民間銀行: 負債(民間預金 -100) / 資産(日銀当預 -100)
-                    // 日本銀行: 負債(日銀当預 -100 / 政府預金 +100)
-                    const cash = microState.bank.liabilities;
-                    if (cash >= AMOUNT_STEP) {
+                    if (microState.bank.liabilities >= AMOUNT_STEP) {
                         const res = ensureBankReserves(AMOUNT_STEP, false);
-                        if (!res.ok) {
-                            shake(els.cardPriv);
-                            showStatusMessage('銀行の決済用準備預金（日銀当預）が不足しています');
-                            return;
-                        }
-                        microState.bank.liabilities -= AMOUNT_STEP;
                         microState.bank.deposit -= AMOUNT_STEP;
                         microState.boj.deposit -= AMOUNT_STEP;
                         microState.boj.govtDeposit += AMOUNT_STEP;
-                        updateInterestRate(10, false); // 納税により日銀当預が政府口座へ吸収され、コール金利に上昇圧力
+                        microState.bank.liabilities -= AMOUNT_STEP;
+                        updateInterestRate(10, false);
                         createParticle(els.privABar, els.bankNode, 'var(--private-color)');
                         createParticle(els.bankNode, els.govtABar, 'var(--private-color)');
                         showPopup(els.privABar, -AMOUNT_STEP, 'asset');
                         showPopup(els.govtABar, AMOUNT_STEP, 'asset');
-                        showActionName('card-private', '🏛️ 民間から税を徴収<br><small>民間預金と日銀当預が減少</small>', 'var(--private-color)');
+                        const extraNote = getAutoOpNote(res);
+                        showActionName('card-private', `🏛️ 民間非銀行部門から税を徴収<br><small>民間預金が減少し、日銀当預が政府預金へ移動</small>${extraNote}`, 'var(--private-color)');
                         updateUI();
                         updateMicroUI();
                     } else {
                         shake(els.cardPriv);
+                        showStatusMessage('⚠️ 民間非銀行部門の預金通貨が不足しているため納税できません');
                     }
                 },
                 bondBuy: () => {
-                    // 非金融民間部門（家計・企業）による国債購入:
-                    // 非金融民間: 民間預金 -100 / 国債 +100 (資産の入れ替え)
-                    // 民間銀行: 負債(民間預金 -100) / 資産(日銀当預 -100)
-                    // 日本銀行: 負債(日銀当預 -100 / 政府預金 +100)
-                    // 政府部門: 資産(政府預金 +100) / 負債(国債 +100)
-                    const cash = microState.bank.liabilities;
-                    if (cash >= AMOUNT_STEP) {
+                    if (microState.bank.liabilities >= AMOUNT_STEP) {
                         const res = ensureBankReserves(AMOUNT_STEP, false);
-                        if (!res.ok) {
-                            shake(els.cardPriv);
-                            showStatusMessage('銀行の決済用準備預金（日銀当預）が不足しています');
-                            return;
-                        }
-                        STATE.private.bonds += AMOUNT_STEP;
-                        microState.bank.liabilities -= AMOUNT_STEP;
                         microState.bank.deposit -= AMOUNT_STEP;
                         microState.boj.deposit -= AMOUNT_STEP;
                         microState.boj.govtDeposit += AMOUNT_STEP;
-                        updateInterestRate(10, false);
+                        microState.bank.liabilities -= AMOUNT_STEP;
+                        STATE.private.bonds += AMOUNT_STEP;
+                        updateInterestRate(8, false);
                         createParticle(els.privABar, els.bankNode, 'var(--private-color)');
                         createParticle(els.bankNode, els.govtABar, 'var(--private-color)');
                         showPopup(els.govtABar, AMOUNT_STEP, 'asset');
                         showPopup(els.govtLBar, AMOUNT_STEP, 'liability');
-                        showActionName('card-private', '📜 民間が国債を購入<br><small>預金で国債を購入し政府預金へ移動</small>', 'var(--jgb-color)');
+                        const extraNote = getAutoOpNote(res);
+                        showActionName('card-private', `📜 民間非銀行部門が国債を購入<br><small>民間預金が政府へ移動（新規の信用創造なし）</small>${extraNote}`, 'var(--jgb-color)');
                         updateUI();
                         updateMicroUI();
                     } else {
                         shake(els.cardPriv);
+                        showStatusMessage('⚠️ 国債購入に必要な民間非銀行部門の預金通貨が不足しています');
                     }
                 },
-                bondSell: () => {
-                    // 非金融民間保有の国債を政府が償還:
-                    // 政府部門: 資産(政府預金 -100) / 負債(国債 -100)
-                    // 日本銀行: 負債(政府預金 -100 / 日銀当預 +100)
-                    // 民間銀行: 資産(日銀当預 +100) / 負債(民間預金 +100)
-                    // 非金融民間: 国債 -100 / 民間預金 +100
+                bondSell: () => { 
                     if (microState.boj.govtDeposit >= AMOUNT_STEP && STATE.private.bonds >= AMOUNT_STEP) {
-                        STATE.private.bonds -= AMOUNT_STEP;
                         microState.boj.govtDeposit -= AMOUNT_STEP;
                         microState.boj.deposit += AMOUNT_STEP;
                         microState.bank.deposit += AMOUNT_STEP;
                         microState.bank.liabilities += AMOUNT_STEP;
-                        updateInterestRate(-10, false);
+                        STATE.private.bonds -= AMOUNT_STEP;
+                        settleBojLoansIfSurplus();
+                        updateInterestRate(-8, false);
                         createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
                         createParticle(els.bankNode, els.privABar, 'var(--govt-color)');
                         showPopup(els.govtLBar, -AMOUNT_STEP, 'liability');
                         showPopup(els.govtABar, -AMOUNT_STEP, 'asset');
-                        showActionName('card-private', '💰 民間保有の国債を償還<br><small>政府から民間へ預金が戻る</small>', '#0891b2');
+                        showActionName('card-private', '💰 民間非銀行部門保有の国債を償還<br><small>政府から民間非銀行部門へ預金通貨が還流</small>', '#0891b2');
                         updateUI();
                         updateMicroUI();
                     } else {
                         shake(els.cardGovt);
+                        if (STATE.private.bonds < AMOUNT_STEP) {
+                            showStatusMessage('⚠️ 民間非銀行部門が保有している国債がありません');
+                        } else {
+                            showStatusMessage('⚠️ 償還に必要な政府預金が不足しています（先に「国債発行」や「納税」が必要です）');
+                        }
                     }
+                },
+                payInterest: () => {
+                    syncLedger();
+                    const totalJgb = STATE.govt.liability;
+                    if (totalJgb <= 0) {
+                        shake(els.cardGovt);
+                        showStatusMessage('⚠️ 発行されている国債がないため、国債金利は発生しません');
+                        return;
+                    }
+
+                    // 国債金利の発生額は100兆円固定とし、各部門の国債保有比率に応じて按分
+                    const totalInt = AMOUNT_STEP;
+                    let privInt = STATE.private.bonds > 0 ? round1(totalInt * (STATE.private.bonds / totalJgb)) : 0;
+                    let bankInt = microState.bank.jgb > 0 ? round1(totalInt * (microState.bank.jgb / totalJgb)) : 0;
+                    let bojInt = microState.boj.jgb > 0 ? round1(totalInt * (microState.boj.jgb / totalJgb)) : 0;
+
+                    // 丸め誤差を補正して合計を厳密に100兆円にする（保有額が最大の部門で調整）
+                    const diff = round1(totalInt - (privInt + bankInt + bojInt));
+                    if (diff !== 0) {
+                        if (microState.boj.jgb >= microState.bank.jgb && microState.boj.jgb >= STATE.private.bonds) {
+                            bojInt = round1(bojInt + diff);
+                        } else if (microState.bank.jgb >= STATE.private.bonds) {
+                            bankInt = round1(bankInt + diff);
+                        } else {
+                            privInt = round1(privInt + diff);
+                        }
+                    }
+
+                    // 元本の「国債」とは別に、新たな負債・資産として「国債金利」を計上
+                    if (privInt > 0) {
+                        STATE.private.interest = round1((STATE.private.interest || 0) + privInt);
+                    }
+                    if (bankInt > 0) {
+                        microState.bank.interest = round1((microState.bank.interest || 0) + bankInt);
+                    }
+                    if (bojInt > 0) {
+                        microState.boj.interest = round1((microState.boj.interest || 0) + bojInt);
+                        // 中央銀行のみ純資産として「純利益」を計上（複式簿記：資産の未収利息＝純資産の純利益）
+                        microState.boj.profit = round1((microState.boj.profit || 0) + bojInt);
+                    }
+
+                    syncLedger();
+                    triggerCreationEffect();
+
+                    // 政府の負債側「国債金利」増加の演出
+                    showPopup(els.govtIBar, totalInt, 'liability');
+
+                    // 民間非銀行部門の資産側「国債金利」増加の演出
+                    if (privInt > 0) {
+                        createParticle(els.govtIBar, els.privIBar, '#7c3aed');
+                        showPopup(els.privIBar, privInt, 'asset');
+                    }
+
+                    // 銀行システム（民間銀行＋日銀）の資産側「国債金利」増加の演出
+                    const bankSystemInt = round1(bankInt + bojInt);
+                    if (bankSystemInt > 0) {
+                        createParticle(els.govtIBar, els.bankNode, '#7c3aed');
+                        showPopup(els.bankNode, bankSystemInt, 'asset');
+                    }
+
+                    showActionName(
+                        'card-govt',
+                        `💰 国債金利が発生（未払負債 +${totalInt}兆）<br><small>国債保有比率で分配（民間 +${privInt}兆 / 銀行 +${bankInt}兆 / 日銀 +${bojInt}兆）※政府預金での支払が必要</small>`,
+                        '#7c3aed'
+                    );
+
+                    updateUI();
+                    updateMicroUI();
+                },
+                settleInterest: () => {
+                    syncLedger();
+                    const totalDue = STATE.govt.interest;
+                    if (totalDue <= 0) {
+                        shake(els.cardGovt);
+                        showStatusMessage('⚠️ 支払うべき「国債金利」の負債がありません（先に「💰 国債金利」を押してください）');
+                        return;
+                    }
+
+                    // 100兆円固定で支払い（万一100兆円未満の端数がある場合は残高全額）
+                    const payAmount = Math.min(AMOUNT_STEP, totalDue);
+
+                    // 政府預金で支払う必要があるため残高チェック
+                    if (microState.boj.govtDeposit < payAmount) {
+                        shake(els.cardGovt);
+                        showStatusMessage(`⚠️ 政府預金が不足しています（今回の支払額: ${payAmount}兆円 / 現在: ${microState.boj.govtDeposit}兆円）。先に国債発行や納税で政府預金を確保してください`);
+                        return;
+                    }
+
+                    const privDue = round1(STATE.private.interest || 0);
+                    const bankDue = round1(microState.bank.interest || 0);
+                    const bojDue = round1(microState.boj.interest || 0);
+
+                    let privPay = 0;
+                    let bankPay = 0;
+                    let bojPay = 0;
+
+                    if (payAmount >= totalDue) {
+                        privPay = privDue;
+                        bankPay = bankDue;
+                        bojPay = bojDue;
+                    } else {
+                        // 保有している未収利息の比率に応じて100兆円を按分
+                        const ratio = payAmount / totalDue;
+                        privPay = privDue > 0 ? Math.min(privDue, round1(privDue * ratio)) : 0;
+                        bankPay = bankDue > 0 ? Math.min(bankDue, round1(bankDue * ratio)) : 0;
+                        bojPay = bojDue > 0 ? Math.min(bojDue, round1(bojDue * ratio)) : 0;
+
+                        // 丸め誤差を補正して支払合計を厳密に100兆円にする
+                        let diff = round1(payAmount - (privPay + bankPay + bojPay));
+                        if (diff !== 0) {
+                            const items = [
+                                { key: 'boj', val: bojPay, max: bojDue },
+                                { key: 'bank', val: bankPay, max: bankDue },
+                                { key: 'priv', val: privPay, max: privDue }
+                            ].sort((a, b) => b.max - a.max);
+
+                            for (const item of items) {
+                                if (diff === 0) break;
+                                if (diff > 0 && item.max > item.val) {
+                                    const add = Math.min(diff, round1(item.max - item.val));
+                                    item.val = round1(item.val + add);
+                                    diff = round1(diff - add);
+                                } else if (diff < 0 && item.val > 0) {
+                                    const sub = Math.min(Math.abs(diff), item.val);
+                                    item.val = round1(item.val - sub);
+                                    diff = round1(diff + sub);
+                                }
+                            }
+                            bojPay = items.find(i => i.key === 'boj').val;
+                            bankPay = items.find(i => i.key === 'bank').val;
+                            privPay = items.find(i => i.key === 'priv').val;
+                        }
+                    }
+
+                    // 1) 政府預金から100兆円支払い、政府の「国債金利」負債を減少させる
+                    microState.boj.govtDeposit = round1(microState.boj.govtDeposit - payAmount);
+
+                    // 2) 民間非銀行部門への支払い：資産の「国債金利」が減少し、「預金通貨」が増加（銀行の日銀当預も増加）
+                    if (privPay > 0) {
+                        STATE.private.interest = round1(Math.max(0, privDue - privPay));
+                        microState.bank.liabilities = round1(microState.bank.liabilities + privPay);
+                        microState.bank.deposit = round1(microState.bank.deposit + privPay);
+                        microState.boj.deposit = round1(microState.boj.deposit + privPay);
+                    }
+
+                    // 3) 民間銀行部門への支払い：資産の「国債金利」が減少し、「日銀当預」が増加
+                    if (bankPay > 0) {
+                        microState.bank.interest = round1(Math.max(0, bankDue - bankPay));
+                        microState.bank.deposit = round1(microState.bank.deposit + bankPay);
+                        microState.boj.deposit = round1(microState.boj.deposit + bankPay);
+                    }
+
+                    // 4) 日銀部門への支払い：資産の「国債金利」が減少（政府預金負債の減少と相殺され、純資産の「純利益」が現金化・確定する）
+                    if (bojPay > 0) {
+                        microState.boj.interest = round1(Math.max(0, bojDue - bojPay));
+                    }
+
+                    settleBojLoansIfSurplus();
+                    syncLedger();
+                    triggerCreationEffect();
+
+                    const remainingDue = STATE.govt.interest;
+
+                    showPopup(els.govtABar, -payAmount, 'asset');
+                    showPopup(els.govtIBar, -payAmount, 'liability');
+
+                    if (privPay > 0) {
+                        createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
+                        createParticle(els.bankNode, els.privABar, 'var(--asset-color)');
+                        showPopup(els.privABar, privPay, 'asset');
+                    }
+                    if (bankPay > 0) {
+                        createParticle(els.govtABar, els.bankNode, 'var(--govt-color)');
+                        showPopup(els.bankNode, bankPay, 'asset');
+                    }
+
+                    const bojNote = bojPay > 0
+                        ? `<br><small style="color:#d97706;">※日銀受取分（${bojPay}兆）は銀行システム内部の「🏛️ 国庫納付」で政府預金へ戻せます</small>`
+                        : '';
+
+                    showActionName(
+                        'card-govt',
+                        `💳 国債金利を政府預金で償還（-${payAmount}兆 / 残り未払 ${remainingDue}兆）<br><small>民間預金 +${privPay}兆 / 銀行当預 +${bankPay}兆 / 日銀純利益確定 ${bojPay}兆</small>${bojNote}`,
+                        '#0f766e'
+                    );
+
+                    updateUI();
+                    updateMicroUI();
                 }
             };
 
             document.getElementById('btn-govt-borrow').addEventListener('click', () => actions.borrow('govt'));
             document.getElementById('btn-govt-repay').addEventListener('click', () => actions.repay('govt'));
             document.getElementById('btn-govt-spend').addEventListener('click', () => actions.spend());
+            document.getElementById('btn-govt-interest').addEventListener('click', () => actions.payInterest());
+            document.getElementById('btn-govt-interest-pay').addEventListener('click', () => actions.settleInterest());
             document.getElementById('btn-private-borrow').addEventListener('click', () => actions.borrow('private'));
             document.getElementById('btn-private-repay').addEventListener('click', () => actions.repay('private'));
             document.getElementById('btn-tax').addEventListener('click', () => actions.tax());
@@ -1605,18 +2060,39 @@
             document.getElementById('btn-help').addEventListener('click', () => {
                 document.getElementById('intro-overlay').classList.add('visible');
             });
-            
             document.getElementById('btn-micro-help').addEventListener('click', () => {
                 document.getElementById('micro-intro-overlay').classList.add('visible');
             });
-
             document.getElementById('btn-close-micro-intro').addEventListener('click', () => {
                 document.getElementById('micro-intro-overlay').classList.remove('visible');
+            });
+
+            document.querySelectorAll('.overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.classList.remove('visible');
+                    }
+                });
             });
 
             const clearPopups = () => {
                 document.querySelectorAll('.info-message-popup').forEach(el => el.remove());
             };
+
+            document.addEventListener('click', (e) => {
+                if (document.body.classList.contains('debt-focus-mode')) {
+                    if (!e.target.closest('.info-message-popup') && !e.target.closest('#btn-debt-focus')) {
+                        document.body.classList.remove('debt-focus-mode');
+                        clearPopups();
+                    }
+                }
+                if (document.body.classList.contains('deposit-focus-mode')) {
+                    if (!e.target.closest('.info-message-popup') && !e.target.closest('#btn-deposit-focus')) {
+                        document.body.classList.remove('deposit-focus-mode');
+                        clearPopups();
+                    }
+                }
+            });
 
             document.getElementById('reset-btn').addEventListener('click', () => {
                 document.body.classList.remove('debt-focus-mode');
@@ -1632,11 +2108,12 @@
                 closeAutoOpMode();
                 clearPopups();
                 setJapanState();
-                showStatusMessage('現在の日本の貨幣状況を再現');
+                showStatusMessage('日本の金融バランスシート（概数）をセットしました');
             });
 
             // Focus Mode: Govt Debt
-            document.getElementById('btn-debt-focus').addEventListener('click', () => {
+            document.getElementById('btn-debt-focus').addEventListener('click', (e) => {
+                e.stopPropagation();
                 closeIframeMode();
                 clearPopups();
                 
@@ -1645,45 +2122,46 @@
                     const msg = document.createElement('div');
                     msg.className = 'info-message-popup debt-message-popup';
                     msg.innerHTML = `
-                        <div style="font-size: 85%; line-height: 1.6;">
-                            <div style="margin-bottom: 12px; font-weight: 900; font-size: 1.2em; color: var(--liability-color);">政府の「借金」の正体</div>
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 政府の赤字は、民間の黒字</div>
-                            <div style="background:#fff4f4; padding:10px; border-left:4px solid #ef4444; font-weight:800; margin-bottom:10px; font-size:1.05em; color: #ef4444;">
-                                政府が国債を発行して（負債を増やして）支出をすると、その分だけ民間の預金（資産）が増加します。
+                        <button class="popup-close-btn" type="button">✖ 閉じる</button>
+                        <div style="font-size: 85%; line-height: 1.65;">
+                            <div style="margin-bottom: 12px; font-weight: 900; font-size: 1.2em; color: var(--liability-color);">政府債務（国債）の会計と中央銀行の役割</div>
+                            
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 1. 資金循環上の事実（部門間バランス）</div>
+                            <div style="background:#fff4f4; padding:10px; border-left:4px solid #ef4444; font-weight:800; margin-bottom:10px; font-size:1.0em; color: #b91c1c;">
+                                会計上、政府の「純金融負債」の増加は、民間非銀行部門の「純金融資産」の増加と一致します。
                             </div>
-                            つまり、政府の負債はそのまま民間部門の純資産になります。このシミュレーターで「財政支出」を行うと、政府の負債が増えると同時に民間の資産が増えることが確認できます。<br><br>
+                            政府が国債を発行して財政支出を行うと、政府の負債（国債）が増えるのと同額だけ、民間非銀行部門の金融資産（預金や国債保有額）が増加します。逆に、徴税によって国債を純償還するプロセスは、民間非銀行部門の預金（マネーストック）を減少させます。<br><br>
                             
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 「将来世代へのツケ」の誤解</div>
-                            政府の負債を「家計の借金」と同じように捉えるのは誤りです。政府は自国通貨を発行できるため、自国通貨建ての国債でデフォルト（債務不履行）に陥ることはありません。<br>
-                            真の制約は「借金の額」ではなく、インフレ率（供給能力の限界）です。<br><br>
-                            
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 国債償還の真実</div>
-                            政府が国債を償還（借金を返済）するためには、民間から税金を徴収する必要があります。これは、市場からマネーを消滅させる「信用収縮」のプロセスです。<br>
-                            過度な負債の削減（緊縮財政）は、民間部門から資産を奪い、経済を縮小させる原因となります。
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 2. 長期国債金利と中央銀行（日銀）の責任分界</div>
+                            自国通貨建て国債を発行する国では、中央銀行（日本銀行）が国債買入オペ（公開市場操作や指値オペ等）および短期政策金利の誘導を通じて、<strong>長期国債金利の急上昇（国債価格の暴落）を抑制・管理する能力と責任</strong>を持っています。<br>
+                            ユーロ圏（各国政府と中央銀行が分離している制度）とは異なり、日本銀行が存在する限り、国債の資金繰り行き詰まりや意図せざる金利暴騰によるデフォルトは制度上防ぐことが可能です。<br><br>
+
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--liability-color); padding-bottom: 4px; font-weight: 800;">■ 3. 実体経済における真の制約</div>
+                            したがって、財政支出や金融緩和における本質的な制約は「政府の借金残高」や「資金枯渇」ではなく、<strong>実体経済の供給能力（生産力）を超えた需要拡大によるインフレ率の上昇や為替変動</strong>にあります。
                         </div>
                     `;
+                    msg.querySelector('.popup-close-btn').addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        document.body.classList.remove('debt-focus-mode');
+                        clearPopups();
+                    });
                     document.getElementById('macro-view').appendChild(msg);
                 }
             });
 
-            // Focus Mode: Private Money (iframe表示切替)
+            // Focus Mode: Private Money
             document.getElementById('btn-money-focus').addEventListener('click', () => {
                 document.body.classList.remove('debt-focus-mode');
                 clearPopups();
-                
-                const iframe = document.getElementById('money-iframe');
-                if (!iframe.src) {
-                    iframe.src = 'https://kenreconomics-ui.github.io/MoneyFlowVisualizer/money.html';
-                }
                 
                 const isFocused = document.body.classList.toggle('money-iframe-mode');
                 const btn = document.getElementById('btn-money-focus');
                 
                 if (isFocused) {
                     btn.innerHTML = '✖ 閉じる<span class="btn-tooltip">シミュレーション画面に戻ります</span>';
-                    btn.style.background = '#f43f5e'; 
+                    btn.style.background = '#f43f5e';
                 } else {
-                    btn.innerHTML = '💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説を表示します</span>';
+                    btn.innerHTML = '💰 民間貨幣<span class="btn-tooltip">民間の貨幣の正体について<br>解説（money.html）を表示します</span>';
                     btn.style.background = '';
                 }
             });
@@ -1691,35 +2169,39 @@
             // --- Micro View Functions ---
             function updateMicroUI() {
                 syncLedger();
-                const bojMax = Math.max(microState.boj.jgb, microState.boj.deposit);
-                const bankAssetTotal = microState.bank.jgb + microState.bank.deposit + (microState.bank.loans || 0); 
-                const bankLiabVal = microState.bank.liabilities; 
-                const bojLiabTotal = microState.boj.deposit + (microState.boj.govtDeposit || 0);
-                const maxVal = Math.max(bojMax, bankAssetTotal, bankLiabVal, bojLiabTotal);
+                const bojAssetTotal = microState.boj.jgb + (microState.boj.loans || 0) + (microState.boj.interest || 0);
+                const bojLiabTotal = microState.boj.deposit + (microState.boj.govtDeposit || 0) + (microState.boj.profit || 0);
+                const bankAssetTotal = microState.bank.jgb + microState.bank.deposit + (microState.bank.loans || 0) + (microState.bank.interest || 0); 
+                const bankLiabTotal = microState.bank.liabilities + (microState.bank.bojBorrowing || 0); 
+                const maxVal = Math.max(bojAssetTotal, bojLiabTotal, bankAssetTotal, bankLiabTotal);
                 const currentScale = Math.max(800, maxVal);
                 
                 setMicroBar(miEls.bojJgb, microState.boj.jgb, currentScale, '国債');
+                setMicroBar(miEls.bojLoan, microState.boj.loans || 0, currentScale, '日銀貸出');
+                setMicroBar(miEls.bojInterest, microState.boj.interest || 0, currentScale, '国債金利');
+                setMicroBar(miEls.bojProfit, microState.boj.profit || 0, currentScale, '純利益');
                 setMicroBar(miEls.bojDep, microState.boj.deposit, currentScale, '日銀当預');
                 setMicroBar(miEls.bojGovt, microState.boj.govtDeposit || 0, currentScale, '政府預金');
                 setMicroBar(miEls.bankDep, microState.bank.deposit, currentScale, '日銀当預');
                 setMicroBar(miEls.bankJgb, microState.bank.jgb, currentScale, '国債');
                 setMicroBar(miEls.bankLoan, microState.bank.loans || 0, currentScale, '貸出金');
-                setMicroBar(miEls.bankLiab, microState.bank.liabilities, currentScale, '民間貨幣'); 
+                setMicroBar(miEls.bankInterest, microState.bank.interest || 0, currentScale, '国債金利');
+                setMicroBar(miEls.bankLiab, microState.bank.liabilities, currentScale, '民間預金'); 
+                setMicroBar(miEls.bankBojBorrow, microState.bank.bojBorrowing || 0, currentScale, '日銀借入');
                 
-                if(miEls.totalMoney) miEls.totalMoney.textContent = microState.boj.deposit;
-                if(miEls.marketTotal) miEls.marketTotal.textContent = microState.boj.jgb + microState.bank.jgb; 
+                if (miEls.totalMoney) miEls.totalMoney.textContent = microState.boj.deposit;
+                if (miEls.marketTotal) miEls.marketTotal.textContent = round1(microState.boj.jgb + microState.bank.jgb); 
             }
 
             function setMicroBar(el, val, scale, label) {
                 if (!el) return;
                 const h = (val / scale) * 100;
                 el.style.height = `${h}%`;
-                if(val <= 0) { 
+                if (val <= 0) { 
                     el.style.opacity = '0'; 
                     el.style.minHeight = '0'; 
                     el.innerHTML = '';
-                } 
-                else { 
+                } else { 
                     el.style.opacity = '1'; 
                     el.style.minHeight = '20px'; 
                     el.innerHTML = `<div class="micro-bar-label">${label}<br><span>${val}兆</span></div>`;
@@ -1730,8 +2212,12 @@
                 if (!target) return;
                 const el = document.createElement('div');
                 el.className = 'popup-number';
-                el.textContent = (amount>0?'+':'') + amount;
-                el.style.color = amount > 0 ? (type==='money'?'var(--money-color)':'var(--jgb-color)') : '#94a3b8';
+                el.textContent = (amount > 0 ? '+' : '') + amount;
+                if (type === 'gold') {
+                    el.style.color = '#d97706';
+                } else {
+                    el.style.color = amount > 0 ? (type === 'money' ? 'var(--money-color)' : 'var(--jgb-color)') : '#94a3b8';
+                }
                 const rect = target.getBoundingClientRect();
                 document.body.appendChild(el); 
                 el.style.left = (rect.left + rect.width / 2) + 'px';
@@ -1747,42 +2233,27 @@
             }
 
             function showMicroAction(text, color) {
+                const container = document.getElementById('micro-view');
+                if (!container) return;
+                container.querySelectorAll('.action-popup').forEach(existing => existing.remove());
                 const el = document.createElement('div');
                 el.className = 'action-popup';
                 el.innerHTML = text; 
                 el.style.color = color;
                 el.style.borderColor = color;
-                document.getElementById('micro-view').appendChild(el);
-                setTimeout(() => el.remove(), 1200);
+                container.appendChild(el);
+                setTimeout(() => { if (el.parentNode) el.remove(); }, 1900);
             }
 
-            function updateInterestRate(value, isAbsolute = false) {
-                if (isAbsolute) {
-                    bondYieldAngle = value;
-                    policyRateAngle = value;
-                } else {
-                    bondYieldAngle += value;
-                    policyRateAngle += value;
+            document.getElementById('btn-buy-op').addEventListener('click', (e) => {
+                if (microState.bank.jgb < MICRO_CONFIG.step) {
+                    if (e.isTrusted) showMicroAction('⚠️ 民間銀行が保有する国債がないため買いオペできません', '#ef4444');
+                    return;
                 }
-                
-                bondYieldAngle = Math.max(-45, Math.min(45, bondYieldAngle));
-                policyRateAngle = Math.max(-45, Math.min(45, policyRateAngle));
-
-                const bondNeedle = document.getElementById('gauge-needle-bond');
-                if(bondNeedle) bondNeedle.style.transform = `rotate(${bondYieldAngle}deg)`;
-                
-                setTimeout(() => {
-                    const policyNeedle = document.getElementById('gauge-needle-policy');
-                    if(policyNeedle) policyNeedle.style.transform = `rotate(${policyRateAngle}deg)`;
-                }, 200);
-            }
-
-            document.getElementById('btn-buy-op').addEventListener('click', () => {
-                if (microState.bank.jgb < MICRO_CONFIG.step) return; 
                 const amt = MICRO_CONFIG.step;
-                showMicroAction('📈 国債を買い、当座預金を供給<br><small>当座預金が余り、<b>金利が低下</b>します</small>', 'var(--money-color)');
+                showMicroAction('📈 買いオペ：国債を買い取り、当座預金を供給<br><small>当座預金が供給され、<b>長短金利が低下</b>します</small>', 'var(--money-color)');
                 showMicroPopup(miEls.bankJgb, -amt, 'jgb');
-                updateInterestRate(-15, false); 
+                updateInterestRate(-15, false);
                 microState.boj.jgb += amt; microState.boj.deposit += amt;
                 microState.bank.jgb -= amt; microState.bank.deposit += amt;
                 updateMicroUI();
@@ -1790,12 +2261,15 @@
                 flashEl(miEls.bojDep); showMicroPopup(miEls.bojDep, amt, 'money');
             });
 
-            document.getElementById('btn-sell-op').addEventListener('click', () => {
-                if (microState.boj.jgb < MICRO_CONFIG.step || microState.bank.deposit < MICRO_CONFIG.step) return;
+            document.getElementById('btn-sell-op').addEventListener('click', (e) => {
+                if (microState.boj.jgb < MICRO_CONFIG.step || microState.bank.deposit < MICRO_CONFIG.step) {
+                    if (e.isTrusted) showMicroAction('⚠️ 日銀保有国債または民間銀行の当座預金が不足しています', '#ef4444');
+                    return;
+                }
                 const amt = MICRO_CONFIG.step;
-                showMicroAction('📉 国債を売り、当座預金を回収<br><small>当座預金が不足し、<b>金利が上昇</b>します</small>', 'var(--jgb-color)');
+                showMicroAction('📉 売りオペ：国債を売却し、当座預金を吸収<br><small>当座預金が吸収され、<b>長短金利が上昇</b>します</small>', 'var(--jgb-color)');
                 showMicroPopup(miEls.bankDep, -amt, 'money');
-                updateInterestRate(15, false); 
+                updateInterestRate(15, false);
                 microState.boj.jgb -= amt; microState.boj.deposit -= amt;
                 microState.bank.jgb += amt; microState.bank.deposit -= amt;
                 updateMicroUI();
@@ -1804,17 +2278,50 @@
                 flashEl(miEls.bojDep); showMicroPopup(miEls.bojDep, -amt, 'money');
             });
 
+            // 国庫納付金（日銀の確定純利益 → 政府預金へ還流）
+            document.getElementById('btn-treasury-pay').addEventListener('click', () => {
+                const totalProfit = round1(microState.boj.profit || 0);
+                const unpaidInterest = round1(microState.boj.interest || 0);
+                const payable = round1(Math.max(0, totalProfit - unpaidInterest));
+
+                if (totalProfit <= 0) {
+                    showMicroAction('⚠️ 納付する日銀の純利益がありません<br><small>メイン画面で「💰 国債金利」→「💳 金利支払」を実行してください</small>', '#ef4444');
+                    return;
+                }
+                if (payable <= 0) {
+                    showMicroAction('⚠️ まだ政府から金利が支払われていません（未収状態）<br><small>先にメイン画面で「💳 金利支払」を実行してから国庫納付してください</small>', '#d97706');
+                    return;
+                }
+
+                // 純資産（純利益）を取り崩し、負債（政府預金）へ振り替え
+                microState.boj.profit = round1(totalProfit - payable);
+                microState.boj.govtDeposit = round1((microState.boj.govtDeposit || 0) + payable);
+                syncLedger();
+                updateMicroUI();
+                updateUI();
+
+                flashEl(miEls.bojGovt);
+                showMicroPopup(miEls.bojProfit, -payable, 'gold');
+                showMicroPopup(miEls.bojGovt, payable, 'money');
+                showMicroAction(
+                    `🏛️ 国庫納付金を納付（${payable}兆円）<br><small>日銀の純利益が<b>政府預金へ還流</b>しました（日銀保有分の利払いは実質的に政府へ戻ります）</small>`,
+                    '#d97706'
+                );
+            });
+
             document.getElementById('btn-demand-inc').addEventListener('click', () => {
-                showMicroAction('🔥 日銀当預の需要が強い（当預不足）<br><small>日銀当預を「少し高い金利を払ってでも借りたい」銀行が増え、<br><b>銀行間金利（コール金利）が上昇</b>します</small>', '#e11d48');
-                updateInterestRate(15, false); 
+                showMicroAction('🔥 日銀当預の需要が強い（当預不足）<br><small>日銀当預を借りたい銀行が増え、<br><b>コール金利および国債金利に上昇圧力</b>がかかります</small>', '#e11d48');
+                updateInterestRate(15, false);
             });
 
             document.getElementById('btn-demand-dec').addEventListener('click', () => {
-                showMicroAction('🧊 日銀当預の需要が弱い（当預余剰）<br><small>余った日銀当預を「金利を下げてでも貸したい」銀行が増え、<br><b>銀行間金利（コール金利）が低下</b>します</small>', '#0d9488');
-                updateInterestRate(-15, false); 
+                showMicroAction('🧊 日銀当預の需要が弱い（当預余剰）<br><small>余った日銀当預を貸したい銀行が増え、<br><b>コール金利および国債金利に低下圧力</b>がかかります</small>', '#0d9488');
+                updateInterestRate(-15, false);
             });
 
-            document.getElementById('btn-deposit-focus').addEventListener('click', () => {
+            // Focus Mode: Micro Deposit
+            document.getElementById('btn-deposit-focus').addEventListener('click', (e) => {
+                e.stopPropagation();
                 clearPopups();
                 const isFocused = document.body.classList.toggle('deposit-focus-mode');
                 
@@ -1822,23 +2329,29 @@
                     const msg = document.createElement('div');
                     msg.className = 'info-message-popup deposit-message-popup';
                     msg.innerHTML = `
-                        <div style="font-size: 85%; line-height: 1.6;">
-                            <div style="margin-bottom: 12px; font-weight: 900; font-size: 1.2em; color: var(--money-color);">中央銀行による金利調節の仕組み</div>
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 日銀当座預金の真実：準備預金は「外」に出ない</div>
-                            <div style="background:#fff4f4; padding:10px; border-left:4px solid #ef4444; font-weight:800; margin-bottom:10px; font-size:1.05em; color: #ef4444;">
-                                銀行はそもそも、日銀当座預金（準備預金）を民間に貸し出しているわけではありません。
+                        <button class="popup-close-btn" type="button">✖ 閉じる</button>
+                        <div style="font-size: 85%; line-height: 1.65;">
+                            <div style="margin-bottom: 12px; font-weight: 900; font-size: 1.2em; color: var(--money-color);">日本銀行当座預金と金融調節の仕組み</div>
+                            
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 1. 「日銀当座預金」と「民間預金」の役割分担</div>
+                            <div style="background:#f0fdf4; padding:10px; border-left:4px solid #0d9488; font-weight:800; margin-bottom:10px; font-size:1.0em; color: #0f766e;">
+                                日銀当座預金（マネタリーベース）は銀行間決済や国庫金決済に使われる専用口座であり、企業や家計に直接貸し出されるものではありません。
                             </div>
-                            中央銀行の台帳上の記録に過ぎない「準備預金」は、銀行間決済や政府との取引に使われる専用のマネーです。これが直接、企業の口座や家計の財布に振り込まれることは構造上あり得ません。<br><br>
+                            私たちが使う「民間預金（マネーストック）」は民間銀行の負債であり、日銀当座預金は日本銀行の負債（民間銀行の資産）です。両者は異なるバランスシート上に存在します。<br><br>
                             
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 金利調節のメカニズム：量的緩和の主目的</div>
-                            中央銀行が市場調整（オペレーション）で行っているのは、民間銀行から国債を買い取って「当座預金」を供給し、あるいは売却して回収することです。<br>
-                            この当座預金の「量」を増減させることで、銀行間でお金を貸し借りする際のコスト（短期金利）に上昇・低下の圧力をかけます。これが政策金利をコントロールする基本的な仕組みです。<br><br>
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 2. 伝統的金融政策（金利誘導）と非伝統的金融政策（量的緩和）</div>
+                            ・<strong>伝統的金融政策：</strong> 短期金融市場（コール市場）の金利を目標水準に誘導するため、日々の資金過不足を見極めて日銀当預を過不足なく供給・吸収します。<br>
+                            ・<strong>量的緩和政策（QE）：</strong> 短期金利が実質ゼロに達した後、操作目標を「金利」から「日銀当座預金残高（量）」や「長期国債等の買入額」へ切り替え、市場に潤沢な流動性を供給して長期金利の低下や金融システムの安定を図る政策です。<br><br>
                             
-                            <div style="margin-bottom: 12px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 実体経済への波及：金利操作と信用創造の分離</div>
-                            中央銀行がオペによって「当座預金」をいくら積み上げても、それ自体が民間の貨幣（マネーストック）を直接増やすことはありません。<br>
-                            民間部門の預金（マネーストック）が増えるのは、銀行が「信用創造（貸出）」を行ったとき、または政府が「財政支出」を行ったときです。量的緩和によって銀行の資産構成が「国債」から「当座預金」に変化しても、それ自体は銀行内の資産交換であり、新たな貸出や財政支出が伴わなければ民間の預金量は増えないという事実が、このBSの変化から可視化されます。
+                            <div style="margin-bottom: 8px; border-bottom: 2px solid var(--money-color); padding-bottom: 4px; font-weight: 800;">■ 3. 実体経済への波及経路と課題</div>
+                            買いオペによって銀行の保有資産が「国債」から「日銀当座預金」に置き換わっても、それ自体は銀行システム内部の資産交換です。実体経済のマネーストックとGDPが増加するためには、低金利環境のもとで<strong>民間銀行による実体経済向けの融資（信用創造）や財政支出が実際に喚起されること</strong>が必要不可欠となります。
                         </div>
                     `;
+                    msg.querySelector('.popup-close-btn').addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        document.body.classList.remove('deposit-focus-mode');
+                        clearPopups();
+                    });
                     document.getElementById('micro-view').appendChild(msg);
                 }
             });
